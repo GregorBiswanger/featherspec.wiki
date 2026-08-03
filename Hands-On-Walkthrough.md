@@ -22,10 +22,15 @@ Create an empty project from the template and open **that folder** in your tool 
 folder, or the slash commands will not appear.
 
 ```bash
-npx degit GregorBiswanger/featherspec tip-splitter
+git clone https://github.com/GregorBiswanger/featherspec.git tip-splitter
 cd tip-splitter
+rm -rf .git
 git init
 ```
+
+(On Windows PowerShell: `Remove-Item -Recurse -Force .git`. With Node.js installed,
+`npx degit GregorBiswanger/featherspec tip-splitter` replaces the clone and the two cleanup
+lines.)
 
 **Claude Code:** run `claude` in the folder. Type `/` and check that the `sdd-` commands appear.
 

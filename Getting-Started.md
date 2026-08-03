@@ -13,19 +13,33 @@ Three ways, pick one:
 Click [Use this template](https://github.com/GregorBiswanger/featherspec/generate) on GitHub.
 You get a fresh repository with no shared history.
 
-**degit — files only, no git history**
+**Clone — works everywhere, no extra tooling**
+
+```bash
+git clone https://github.com/GregorBiswanger/featherspec.git my-project
+cd my-project
+```
+
+You now have this repository's full commit history and a remote pointing back here. Keep both if
+you want to pull template updates later. For a project of your own, drop them and start clean:
+
+```bash
+rm -rf .git
+git init
+```
+
+On Windows PowerShell that first line is `Remove-Item -Recurse -Force .git`.
+
+**degit — files only, needs Node.js**
+
+`degit` downloads the current file state and nothing else: no commit history, no `.git` folder,
+no remote to detach. It does the same job as clone-then-reset in one line — but it needs Node.js
+on your machine, so it is a convenience, not the baseline.
 
 ```bash
 npx degit GregorBiswanger/featherspec my-project
 cd my-project
 git init
-```
-
-**Clone — if you want to follow along with template updates**
-
-```bash
-git clone https://github.com/GregorBiswanger/featherspec.git my-project
-cd my-project
 ```
 
 **Adding it to an existing project?** Copy `AGENTS.md`, `CLAUDE.md`, `.claude/`, `.github/prompts/`,
