@@ -21,6 +21,7 @@
 
 - [Interop Matrix](Interop-Matrix)
 - [Design Decisions](Design-Decisions)
+- [Specify Method](Specify-Method)
 - [Committing to One Tool](Committing-to-One-Tool)
 - [Migrating from the predecessor](Migrating-from-copilot-spec-driven-template)
 
