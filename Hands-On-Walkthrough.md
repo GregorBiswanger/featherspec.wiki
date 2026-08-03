@@ -102,7 +102,25 @@ Add these rules to the spec:
 > **Learning point:** the rounding-cents rule is a genuine **product decision**. The AI cannot
 > guess it and the Dev is not allowed to invent it. That is exactly why the PO is in the room.
 
-### 2.3 · Sign off
+### 2.3 · Attack the spec before signing it
+
+```text
+/sdd-clarify
+```
+
+This reads the spec **as a stranger** — no memory of the conversation you just had — and comes
+back with four lists: contradictions, terms used in two senses, criteria nothing can decide, and
+failure modes nobody named. It does not fix them. It ends with one question.
+
+> **Learning point:** read the output together, then ask the room: *how many of these could we
+> have caught ourselves?* Usually one or two. The rest were invisible from inside the
+> conversation that produced them — which is the entire argument for a second pass. The context
+> that created an ambiguity is structurally the worst placed to find it.
+
+Decide per item: fix it in the spec now, or move it to *Open points* and accept the risk
+knowingly. Both are legitimate; silently ignoring it is not.
+
+### 2.4 · Sign off
 
 The PO reads the generated spec in `.specs/backlog/`, checks it, and says out loud:
 **"Spec approved."** Then hand the keyboard to the Dev.
@@ -130,10 +148,19 @@ the built-in node:test runner. No database, no build step.
 ```
 
 This writes `.specs/backlog/0001-tip-splitter.plan.md` next to the spec: numbered baby steps
-(`T-001`, `T-002`, …), each with a `Verify:` line, plus a research section, a traceability table
-and a session-handoff block. Then it **stops** — planning does not touch code.
+(`T-001`, `T-002`, …), each with a `Verify:` line and an empty `Verified:` field, plus a research
+section, a traceability table and a session-handoff block. Then it **stops** and hands the plan
+back — planning does not touch code.
 
-Read the plan before continuing. This is the cheapest moment to disagree with it.
+**Now actually read it. Both of you, out loud, for five minutes.** This is the exercise most
+worth doing properly, and the one every team skips in real life.
+
+You are not hunting for bugs. You are checking that you agree on the *why* and the *ordering* —
+does step three really need step two first, is the risky part early enough, is anything missing.
+A wrong step produces hundreds of wrong lines; a wrong line produces one. Two hundred lines of
+plan versus two thousand lines of diff is not a close call.
+
+Say which steps look wrong before a single line is written.
 
 > **Learning point:** the Dev just made a dozen decisions the PO never saw — the `http` module
 > instead of Express, a separate calculation module, `node:test`. The PO has no business in any
@@ -146,8 +173,15 @@ Implement T-001.
 ```
 
 Then `T-002`, and so on — or ask for the whole plan and review each focused change as it lands.
-After every step the assistant ticks the checkbox, fills in `Notes`, writes the real file paths
-into the traceability table, and moves `Current step` — in the same change set as the code.
+After every step the assistant runs the `Verify:` command, writes what came back into
+`Verified:`, *then* ticks the checkbox, fills in `Notes`, writes the real file paths and the
+deciding test into the traceability table, and moves `Current step` — all in the same change set
+as the code.
+
+Open the plan file and look at a finished step. `Verified:` should read something like
+`2026-08-03 · node --test · 7 passed`. If it is empty and the box is ticked anyway, you have
+caught the failure mode this field exists for: an agent optimises for reporting completion, and
+a checkbox costs nothing to tick.
 
 Try this: close the session halfway through and start a new one with `/sdd-plan`. It reads the
 plan, checks it against `git status`, and tells you in three lines what is done, what is next and
@@ -180,9 +214,17 @@ total tip of `10`.
 /sdd-compile
 ```
 
-You get the readiness brief: every acceptance criterion marked satisfied or pending with
-evidence, open plan steps, docs-sync status, and the next three actions. The Dev says out loud:
-**"Implementation done, tests green."** Keyboard back to the PO.
+You get the readiness brief. It opens with a **verdict** — `READY`, `NOT READY`, or
+`NOT READY — unverified` — then every acceptance criterion marked satisfied or pending *with
+evidence*, open plan steps, docs-sync status, and the next three actions.
+
+Look hard at the evidence column, because that word has a narrow definition here: a test name
+and its output, or a command and its output. Not a step ID. Not a sentence explaining what the
+code does — that is the code describing itself through the thing that wrote it. If a criterion
+shows prose instead of an artifact, it should say `pending`, and if it says `satisfied` anyway,
+you have found something worth discussing in the retro.
+
+The Dev says out loud: **"Implementation done, tests green."** Keyboard back to the PO.
 
 ## Part 4 · Acceptance — PO only
 
@@ -228,14 +270,19 @@ versioned living document — the basis for the next iteration.
 | --- | --- | --- | --- |
 | Setup | PO + Dev | `/sdd-setup` | Memory Bank and architecture snapshot |
 | Specify | PO | `/sdd-specify …` | what and why, success criteria, scope |
-| Clarify | PO | follow-up message | edge cases and product rules |
+| Sharpen | PO | follow-up message | edge cases and product rules |
+| Clarify | PO + Dev | `/sdd-clarify` | a cold second pass finds what the conversation hid |
 | Sign off | PO | — | "Spec approved", swap seats |
 | Plan | Dev | `/sdd-plan …` | tech stack, module structure, baby steps |
-| Implement | Dev | `Implement T-001.` | code step by step, plan kept current |
+| **Read the plan** | **PO + Dev** | — | **the cheapest review in the cycle — do not skip it** |
+| Implement | Dev | `Implement T-001.` | code step by step, `Verified:` filled, plan kept current |
 | Verify | Dev | `node --test` | tests green, app runs |
-| Compact | Dev | `/sdd-compile` | readiness brief, swap seats |
+| Compile | Dev | `/sdd-compile` | verdict + evidence per criterion, swap seats |
 | Accept | PO | `curl` against the criteria | check against your own acceptance criteria |
 | Close | PO | `/sdd-lifecycle` | spec → `done/`, iteration finished |
+
+Two rows are not commands. That is deliberate: the two moments with the highest leverage in this
+whole flow are a human reading something, not a tool producing something.
 
 ## If there is time: a second iteration
 

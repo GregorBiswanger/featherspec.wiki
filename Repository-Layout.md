@@ -17,11 +17,19 @@ CLAUDE.md                          one line: @AGENTS.md
 .vscode/settings.json              makes the interop explicit
 
 .specs/                            shared data: backlog/ active/ done/  (+ README)
+                                   ships EMPTY — your first spec is 0001
                                    NNNN-slug.md + NNNN-slug.plan.md per feature
 .memory-bank/                      shared data: projectbrief, systemPatterns,
                                                 activeContext, techContext
+docs/history/                      how FeatherSpec itself was built — delete it in your project
 README.md, LICENSE, .gitignore
 ```
+
+`.specs/` ships empty on purpose. FeatherSpec's own build briefs used to sit in `.specs/done/`,
+which meant a cloned template arrived with somebody else's history in the folder meant for
+yours — your first spec would have been numbered `0003`, and the two files you would read to
+learn the format predated the plan mandate and taught a shape the commands no longer produce.
+They now live in `docs/history/`, clearly labelled as ours, and that folder is safe to delete.
 
 ## `AGENTS.md` — the constitution
 
@@ -66,7 +74,7 @@ files, and link back to `AGENTS.md` for the policy.
 
 ## `.claude/commands/` — the workflow bodies
 
-Eight files, one per command. Claude Code exposes each as `/<filename-without-extension>`. Each
+Nine files, one per command. Claude Code exposes each as `/<filename-without-extension>`. Each
 body carries frontmatter:
 
 ```markdown

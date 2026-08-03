@@ -43,8 +43,17 @@ the details you only need once you are actually using it.
 ## What FeatherSpec is — and is not
 
 - **Is:** a repository scaffold that makes an AI coding assistant work spec-first — write a
-  spec, plan against it, implement, validate, and keep a small version-controlled Memory Bank in
-  sync. The same `/sdd-*` commands exist in both tools because each workflow is written down
-  *once*, so it reads identically in docs, videos, and talks.
+  spec, have a cold second pass attack it, plan against it, read the plan, implement, prove it,
+  and keep a small version-controlled Memory Bank in sync. The same `/sdd-*` commands exist in
+  both tools because each workflow is written down *once*, so it reads identically in docs,
+  videos, and talks.
 - **Is not:** a program. There is nothing to install or run. If a feature cannot be expressed in
   Markdown plus native tool configuration, it does not belong here.
+- **Is not:** a speed tool. The honest claim is variance reduction, not velocity: fewer confident
+  wrong turns, a written record of why the code looks like it does, and a chain from every
+  acceptance criterion to the test that decides it. If you want it to be faster on day one, it
+  will disappoint you; if you want it to still make sense in month six, that is the trade.
+- **Is not:** ceremony for everything. A typo does not get a spec. `AGENTS.md` says *work
+  spec-first for anything that changes behaviour* and documents a fast path for the rest —
+  because a workflow that demands three Markdown files for a config value teaches people to stop
+  using it for the changes that needed it.

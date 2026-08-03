@@ -16,7 +16,7 @@ deliberate: see [Design Decisions](Design-Decisions#deliberate-constraints-in-th
 ### Why are there no skills?
 
 Both tools read every skill's `name` and `description` up front so the model can decide to load
-it — which means eight workflow descriptions in the system prompt of every request. These
+it — which means nine workflow descriptions in the system prompt of every request. These
 workflows have side effects and should run only when you type them, so they are *commands*
 instead. Full reasoning: [Design Decisions](Design-Decisions#no-skills-on-purpose).
 
@@ -37,8 +37,35 @@ mechanical conversion.
 A prompt is gone when the session ends. A spec, a plan and a Memory Bank are files in your
 repository: reviewable in a pull request, readable by your teammates, resumable next week, and
 usable by a different assistant. The traceability table also gives you something a prompt never
-can — when a requirement changes, you can see which steps and which code paths that change
-reaches, before you edit anything.
+can — when a requirement changes, you can see which steps, which code paths and which tests that
+change reaches, before you edit anything.
+
+### Does this make me faster?
+
+Probably not on day one, and the honest framing matters here. Spec-driven development is a
+**variance-reduction** technique, not a velocity technique: fewer confident wrong turns, a
+written record of why the code looks the way it does, and a chain from every acceptance
+criterion to the test that decides it. Trust your own measurements over your own impressions —
+developers are documented to be quite bad at estimating this, in both directions.
+
+### Do I have to do all this for a typo?
+
+No, and doing so would be a mistake. `AGENTS.md` says *work spec-first for anything that changes
+behaviour* — deliberately not *always* — and documents a fast path for changes smaller than the
+spec that would describe them. The only rule is that the assistant **says** it is taking the
+fast path, so you can disagree.
+
+A workflow that demands three Markdown files for a config value teaches people that the workflow
+is theatre, and then they stop using it for the changes that actually needed it.
+
+### Why is `/sdd-clarify` a separate command instead of a better interview?
+
+Because the context that produced an ambiguity is structurally the worst placed to find it.
+`/sdd-specify` checking its own output is a reviewer grading its own homework — it fills the gap
+from the conversation it just had, which is exactly what makes the gap invisible. `/sdd-clarify`
+reads the spec cold, with no conversation history, and that is its only real advantage. It also
+deliberately **lists** problems instead of resolving them: a model asked to resolve an ambiguity
+resolves it silently with whatever is statistically plausible.
 
 ### Does the assistant follow this automatically, or do I have to type commands?
 

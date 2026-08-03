@@ -56,7 +56,7 @@ claude
 
 - `CLAUDE.md` is one line — `@AGENTS.md` — so the constitution loads at session start, every
   session.
-- Type `/` and the eight `sdd-` commands appear. Claude Code discovers new files in
+- Type `/` and the nine `sdd-` commands appear. Claude Code discovers new files in
   `.claude/commands/` without a restart.
 - Nothing else is needed. `.claude/settings.json` ships with the template and is
   version-controlled.
@@ -71,8 +71,8 @@ claude
    can do.
 4. Optionally pick the **SpecDrivenAgent** persona from the agent dropdown
    (`.github/agents/SpecDrivenAgent.agent.md`).
-5. Type `/` and confirm you see `sdd-setup`, `sdd-specify`, `sdd-plan`, `sdd-compile`,
-   `sdd-lifecycle`, and the rest.
+5. Type `/` and confirm you see `sdd-setup`, `sdd-specify`, `sdd-clarify`, `sdd-plan`,
+   `sdd-compile`, `sdd-lifecycle`, and the rest.
 
 Missing? **Restart VS Code completely** — not just a window reload. If they are still missing,
 see [Troubleshooting](Troubleshooting).
@@ -127,6 +127,20 @@ Worth doing once, so you trust the setup later.
 | VS Code Copilot | Right-click in the Chat view → **Diagnostics** — lists every loaded agent, skill and instruction file with its load status |
 
 You should see `AGENTS.md` loaded in both.
+
+## The loop, in one line
+
+`/sdd-specify` → `/sdd-clarify` → `/sdd-plan` → **read the plan** → implement → `/sdd-compile`
+→ `/sdd-lifecycle`.
+
+Two of those steps are a human reading something rather than a tool producing something, and
+they are the two with the highest leverage. `/sdd-clarify` is a command, but its job is to make
+*you* decide about the gaps it found; the plan review has no command at all, because nobody can
+outsource agreeing with a plan.
+
+And not every change deserves the loop. A typo, a config value, a one-line fix with an obvious
+test: say you are taking the fast path and take it. `AGENTS.md` says *work spec-first for
+anything that changes behaviour* — deliberately not *always*.
 
 ## Next
 

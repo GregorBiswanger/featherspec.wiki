@@ -39,7 +39,8 @@ Rules are **path-scoped and load on read**. Two things to check:
 
 1. **Was a matching file actually read in this session?** A rule with
    `paths: [.specs/**/*.md]` does not load until the assistant reads a spec. This is by design —
-   and it is why `/sdd-specify`, `/sdd-plan` and `/sdd-lifecycle` restate their essentials
+   and it is why `/sdd-specify`, `/sdd-plan`, `/sdd-setup` and `/sdd-lifecycle` restate or
+   explicitly read their essentials
    inline, since they *create* the files their rules describe. See
    [Design Decisions](Design-Decisions#the-three-documented-exceptions).
 2. **In VS Code:** confirm nothing set `.claude/rules` to `false` in

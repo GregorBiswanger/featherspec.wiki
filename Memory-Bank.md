@@ -17,6 +17,12 @@ Four files:
 They are written in `DocLanguage` (see [Configuration](Configuration#doclanguage)), kept
 concise, factual and actionable.
 
+**Somebody has to read them.** `AGENTS.md` instructs the assistant to open
+`.memory-bank/activeContext.md` before continuing existing work — it names the active spec and
+its plan, which are read next. `/sdd-specify`, `/sdd-plan` and `/sdd-compile` all list it among
+the files they load. That sounds obvious until you notice how many memory systems are written
+faithfully and retrieved by nobody: a memory with no reader is just a diary.
+
 ## `activeContext.md` — the one with a hard rule
 
 **It stays under two screen pages.** It is a working and handoff context, not a changelog and
@@ -29,7 +35,7 @@ to know right now?*
 ```markdown
 Last updated: <date>
 Current branch: <branch>
-Current phase: <phase>
+Current phase: specify | plan | act
 
 ## Now
 One sentence: the current goal of this session or work track.
@@ -57,10 +63,14 @@ Current test/check status: done, pending, known issues.
 
 1. At the end of each relevant coding session.
 2. After an important decision.
-3. After a phase transition: Requirements → Design → Tasks → Implementation → Validation.
+3. After a phase transition (specify → plan → act) or a lifecycle move (backlog → active → done).
 4. Before a context reset or a new agent session.
 5. After a bugfix with regression risk.
 6. **Always** when switching from one active spec to another.
+
+**Refresh the `Last updated` line every single time.** A date set once and never touched again
+is worse than no date at all: it makes a stale file look current, and `/sdd-compile` compares
+that line against your newest commit to tell you when the code moved and the Memory Bank did not.
 
 `/sdd-lifecycle` updates it automatically whenever a spec becomes active or is completed.
 
@@ -76,27 +86,35 @@ If `activeContext.md` is growing past two pages, the surplus belongs somewhere m
 | Long-term architecture decisions | `systemPatterns.md` |
 | Tech stack, setup, dependencies | `techContext.md` |
 | Project vision, goals, scope | `projectbrief.md` |
-| Historical progress over weeks | a `progress.md` you add yourself |
-| Stale todos | delete them, or move them to `progress.md` |
+| Historical progress over weeks | nowhere — that is what git history is for |
+| Stale todos | delete them, or move the live ones to the plan's `Notes:` |
 
-**Do not duplicate. Link and summarise.**
+**Do not duplicate. Link and summarise.** And never route content into a file this template does
+not declare: the Memory Bank is these four files, and a spec's only companion is its `.plan.md`.
+An invented fifth file is one no command reads and no command syncs — an invisible second memory
+store, which is precisely what `autoMemoryEnabled: false` exists to prevent.
 
 ## Automatic sync
 
 The constitution requires the assistant to update these files *in the same change set* as the
 code whenever it notices — or causes — architecture-relevant drift.
 
-**Triggers:** new, removed or moved modules and projects · new top-level folders · new or
-changed entrypoints · build and deploy pipeline changes · boundary changes between modules or
-layers · new architectural decisions or constraints · new user-stated coding style guidelines
-(which go to *Style & Output Preferences* in `AGENTS.md` instead).
+**Triggers:** new, removed or moved **source** modules and projects · new top-level folders ·
+new or changed entrypoints · build and deploy pipeline changes · boundary changes between
+modules or layers · new architectural decisions or constraints · new user-stated coding style
+guidelines (which go to *Style & Output Preferences* in `AGENTS.md` instead).
+
+Writing a spec, a plan or a Memory Bank file is **not** a trigger — otherwise every `/sdd-specify`
+run would kick off a drift check on a Markdown file in `backlog/`.
 
 **Sync targets:** the `architecture:` snapshot in `AGENTS.md` · `systemPatterns.md` ·
 `activeContext.md` (a "Changed Recently" and a "Next" entry).
 
-Obvious drift is handled immediately. Anything requiring **architectural interpretation** —
-redefined boundaries, a new layering — is summarised and confirmed with you first. That is also
-what `/sdd-architecture-update` is for.
+The snapshot is **proposed, then written after you confirm** — there is exactly one gate for
+that write, and `/sdd-architecture-update` is the command that performs it. An earlier version
+of these rules let obvious drift be written immediately while the command asked first, which
+meant the same change resolved differently depending on which file happened to be in context.
+One action, one autonomy level.
 
 ## Why not Claude Code's auto memory?
 

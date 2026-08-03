@@ -22,9 +22,9 @@ below, which are deliberate and documented.
 This is not tidiness for its own sake. Two copies of a rule drift, and when they drift the model
 follows whichever it read last. One copy cannot drift.
 
-## The three documented exceptions
+## The documented exceptions
 
-All three exist for the same reason: a path-scoped rule loads only when a **matching file is
+They all exist for the same reason: a path-scoped rule loads only when a **matching file is
 read**, which is too late for a workflow that is creating or moving that very file.
 
 | Reinforcement | Where | Why |
@@ -33,15 +33,43 @@ read**, which is too late for a workflow that is creating or moving that very fi
 | Plan essentials (`DocLanguage`, naming, the `**Status:**` line, the file structure) | `commands/sdd-plan.md` | same reason — a brand-new plan file has not been read, so `.claude/rules/plans.md` may not have loaded yet |
 | Lifecycle safety rules (one folder at a time, delete the original, duplicate check, plan travels with spec) | `commands/sdd-lifecycle.md` | this workflow performs the moves and deletions; the safety rules must be in front of the model as it acts |
 
-In all three cases `AGENTS.md` remains authoritative: **if a copy ever diverges, fix the copy.**
-Do not "clean up" these by deleting them — each one is load-order insurance, and removing it
-reintroduces a real failure mode.
+`AGENTS.md` remains authoritative in every case: **if a copy ever diverges, fix the copy.** Do
+not "clean up" these by deleting them — each one is load-order insurance, and removing it
+reintroduces a real failure mode. The regression would be silent, too: nothing fails, the new
+plan file just comes out in the wrong language with no status line.
+
+**Each exception is annotated from both ends.** The command says it is restating something and
+names `AGENTS.md` as authoritative; the corresponding rule file carries a reverse note saying
+why the command repeats it. `specs.md`, `plans.md` and `memory-bank.md` all carry that note. A
+deliberate duplication that is not labelled as one is indistinguishable from an accident, and
+the next contributor deletes it.
+
+The rule that follows from this: **a command may restate a rule when it must be in front of the
+model at the moment it acts. Anything else is a copy, and copies drift.** The Copilot persona
+file used to hold five of them — an operating protocol with a fourth step the constitution does
+not have, a memory-sync rule missing its "same change set" clause, a preference rule missing its
+rewrite clause. All five had drifted from the original before anyone noticed. It is a pointer
+now.
+
+## One action, one autonomy level
+
+A gate that exists in one file and not in another is not a gate — the effective behaviour is
+whatever happened to be in context. The architecture snapshot used to be written immediately for
+"obvious" drift by the constitution and only after confirmation by `/sdd-architecture-update`,
+with *new top-level folder* listed on both sides. There is now exactly one gate for that write,
+and the drift rule proposes rather than writes.
+
+The same principle sets the shape of the non-negotiables: **always**, **ask first**, **never** —
+with *ask first* naming the operations whose blast radius reaches your codebase rather than a
+Markdown file (dependencies, migrations, deleting or moving files, git writes, network calls).
+The earlier version had no *ask first* tier at all, and every gate in the repository protected a
+document while nothing protected the code.
 
 ## No skills on purpose
 
 A skill **advertises itself**: both tools read every skill's `name` and `description` up front so
 the model can decide to load it. Claude Code drops that advertising when a skill sets
-`disable-model-invocation: true`, but VS Code does not document the same guarantee — so eight
+`disable-model-invocation: true`, but VS Code does not document the same guarantee — so nine
 workflow descriptions could sit in the system prompt of *every single request*.
 
 Workflows here are **commands**, which no model is offered:

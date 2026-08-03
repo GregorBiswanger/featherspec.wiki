@@ -1,6 +1,6 @@
 # Commands
 
-Both tools expose the same eight `/sdd-*` commands, because both execute the same body file
+Both tools expose the same nine `/sdd-*` commands, because both execute the same body file
 under `.claude/commands/`. Claude Code runs those files directly; GitHub Copilot reaches them
 through a one-line loader in `.github/prompts/`.
 
@@ -9,14 +9,35 @@ through a one-line loader in `.github/prompts/`.
 | [`/sdd-overview`](#sdd-overview) | Workflow overview, current spec status, command list |
 | [`/sdd-setup`](#sdd-setup) | Onboarding wizard: `DocLanguage`, Memory Bank, first architecture snapshot |
 | [`/sdd-specify`](#sdd-specify) | Adaptive product-owner interview → lean spec with testable acceptance criteria |
+| [`/sdd-clarify`](#sdd-clarify) | Adversarial pass over a spec: contradictions, ambiguity, untestable criteria, missing failure modes |
 | [`/sdd-plan`](#sdd-plan) | Spec → persisted baby-step plan file (research, resume, impact analysis) |
-| [`/sdd-compile`](#sdd-compile) | Readiness check: tests, acceptance criteria, docs sync |
+| [`/sdd-compile`](#sdd-compile) | Readiness check: verdict, evidence per acceptance criterion, tests, docs sync |
 | [`/sdd-architecture-update`](#sdd-architecture-update) | Detect drift, update snapshot + Memory Bank (confirmation gate) |
 | [`/sdd-lifecycle`](#sdd-lifecycle) | Spec status and moves between `backlog/`, `active/`, `done/` |
 | [`/sdd-style-update`](#sdd-style-update) | Capture coding style preferences into `AGENTS.md` |
 
-**Recommended flow:** `/sdd-specify` → `/sdd-plan` → implement → `/sdd-compile` →
-`/sdd-lifecycle`. Run `/sdd-architecture-update` whenever the structure changes.
+**Recommended flow:** `/sdd-specify` → `/sdd-clarify` → `/sdd-plan` → **read the plan** →
+implement → `/sdd-compile` → `/sdd-lifecycle`. Run `/sdd-architecture-update` whenever the
+structure changes.
+
+Two things in that flow are not commands. `/sdd-clarify` is, but the **plan review** is yours —
+and it is the highest-leverage minute in the cycle, because a wrong step produces hundreds of
+wrong lines while a wrong line produces one.
+
+And not every change deserves the flow at all. A typo, a rename, a config value, a one-line fix
+with an obvious test: take the [fast path](#the-fast-path) from `AGENTS.md`, say that you took
+it, and move on.
+
+## The fast path
+
+`AGENTS.md` says *work spec-first for anything that changes behaviour* — deliberately not
+*always*. A change smaller than the spec that would describe it is made directly, with no spec
+and no plan. The rule is only that the assistant **says** it is taking the fast path, and notes
+anything with regression risk in `activeContext.md`.
+
+This is part of the method, not a loophole in it. A workflow that demands three Markdown files
+for a typo teaches people that the workflow is theatre, and then they stop using it for the
+changes that actually needed it.
 
 ## Why the `sdd-` prefix
 
@@ -75,8 +96,19 @@ Development, then runs the wizard.
 Markdown files be written?"* If you do not answer, it infers the language from the conversation.
 The answer is written to `DocLanguage` in `AGENTS.md` — the only place it lives.
 
-Then, in order: project name and one-liner · primary users · tech stack · architecture style ·
-repo entrypoints · quality gates · coding preferences.
+**Then it reads your repository before asking anything else** — manifests and lock files for the
+stack, the tree's top two levels for entrypoints and modules, CI config and test scripts for
+quality gates. Three of the seven wizard steps are things a repository states about itself, so
+it pre-fills them and presents them for correction in one turn rather than asking you to
+hand-type what `package.json` already says. Whatever you misremember would otherwise become the
+seeded `techContext.md` that every later command trusts.
+
+The wizard, in order: project name and one-liner · primary users · tech stack *(pre-filled)* ·
+architecture style · repo entrypoints *(pre-filled)* · quality gates *(pre-filled)* · coding
+preferences.
+
+Architecture style is asked even when it has a guess — it is the one item that needs
+interpretation rather than reading, so it says what it inferred and lets you correct it.
 
 **What it writes:**
 
@@ -109,8 +141,19 @@ engineer and architect, and asks only the questions your particular idea actuall
 
 **Before asking anything** it reads the ground it already stands on: existing spec filenames
 (for the next number and to avoid duplicates), `.memory-bank/techContext.md`,
-`systemPatterns.md`, and the `architecture:` snapshot. Stack and boundaries are known, so it
-does not ask for them.
+`systemPatterns.md`, `activeContext.md`, and the `architecture:` snapshot. Stack and boundaries
+are known, so it does not ask for them.
+
+**On brownfield it reads the code too — before the first question.** Those Markdown files
+*describe* the system; they are not the system, and they drift. So it finds the modules,
+functions and tests the change would reach and the contracts they already imply — validation,
+ordering, error shape, persisted format — and brings back a digest of about fifteen lines, not
+the files themselves. Then it interviews you about the **delta** against what is actually there,
+and asks you only for intent and the tacit rules the code cannot state.
+
+This ordering is the whole answer to the most common criticism of spec-driven development: that
+it works on greenfield and falls apart in a large existing codebase, because the spec keeps
+missing context the agent never looked at. Explore first, then specify.
 
 **Question budget** scales with complexity:
 
@@ -125,12 +168,51 @@ Additional blocks are triggered by what is in the idea — screens and forms pul
 error states; login and personal data pull in security and privacy; payment, law or medicine
 pull in compliance and auditability; LLMs and agents pull in guardrails and human-in-the-loop.
 
+The budget also scales **down**, and that matters more than it sounds. If the interview reaches
+the top of that table, the honest answer is usually that this is two or three specs — so it says
+so and offers to split before writing anything. A spec that outruns your next feedback signal is
+not a specification, it is a forecast.
+
 **Output:** `.specs/backlog/NNNN-slug.md`, always in `backlog/`, with `**Status:** Draft` under
-the H1 and acceptance criteria in the form
-`AC-001: Given <start>, when <action>, then <expected>.`
+the H1 and acceptance criteria in one of five shapes — always-true, event, state, unwanted
+behaviour, optional feature — with `shall` for anything binding and a rejection list for the
+words that make a criterion impossible to fail. See
+[Acceptance criteria](Specs-and-Plans#acceptance-criteria) for why one shape was not enough.
 
 Say "done", "that's enough" or "write the spec" at any point and it stops asking and writes with
 what it has. Full document structure: [Specs and Plans](Specs-and-Plans).
+
+---
+
+## `/sdd-clarify`
+
+**Argument hint:** `[path to spec]`
+
+The adversarial pass. It reads a finished spec **as a stranger would** — no conversation
+history, no benefit of the doubt — and returns four lists:
+
+1. **Contradictions** — two statements that cannot both hold. It looks hardest between sections
+   nobody reads together: a business rule against an acceptance criterion, an out-of-scope entry
+   against a functional requirement.
+2. **Terms with more than one meaning** — words used in two senses, or domain terms never
+   defined. *User*, *order*, *active*, *valid* and *sync* are the usual offenders.
+3. **Criteria nothing can decide** — for each `AC-`, the observation that would prove it false.
+   If there isn't one, it says so.
+4. **Failure modes the spec never names** — missing, malformed or duplicated input; an
+   unreachable dependency; two users at once; a half-succeeded operation.
+
+It **lists, it does not resolve.** That is the entire design. A model asked to resolve an
+ambiguity resolves it silently with whatever is statistically plausible — which is the failure
+this command exists to catch, not to reproduce. It ends with a single question: the item whose
+being wrong would cost the most. One question, because a catalogue gets skimmed and answered in
+bulk, which is the same as not asking.
+
+**Why a separate command and not a better interview.** The context that produced an ambiguity is
+structurally the worst placed to find it. `/sdd-specify` checking its own output is a reviewer
+grading its own homework; `/sdd-clarify` starts cold, and that is its only real advantage. It
+does not read the plan either — a plan that already resolved an ambiguity would hide it.
+
+It never edits the spec. Unresolved items belong in *Open points*, and that call is yours.
 
 ---
 
@@ -151,8 +233,13 @@ It picks one of three modes automatically:
 
 **Mode A** reads the spec, `AGENTS.md` and the Memory Bank; surveys the code the spec actually
 touches (entrypoints, modules, the existing test setup); researches anything it would otherwise
-guess; decomposes the work into baby steps; writes the plan file — then **stops**. Planning does
-not change code.
+guess; decomposes the work into baby steps; writes the plan file — then **stops** and hands it
+to you. Planning does not change code.
+
+**If the survey contradicts the spec, it stops rather than plans around it.** A criterion that
+assumes behaviour the code does not have, or ignores a caller it would break, is a spec defect —
+it gets reported as one and the command switches to Mode C. Hardening a refuted spec into
+numbered steps is how a small misunderstanding becomes an expensive one.
 
 **Research is mandatory, not optional.** Whenever the spec involves a library, framework or API
 that cannot be verified from the repo, version-specific behaviour, a protocol or regulation, or
@@ -163,14 +250,23 @@ assumptions.
 
 **Baby steps** have a fixed shape: one concern each, small enough to read in one diff, ordered
 so the repo keeps working after every step, tied to the acceptance criteria they serve — and
-every one carries a `Verify:` line. If a step has no verifiable outcome, it is too big and gets
-split.
+every one carries a `Verify:` line that is a **command whose output decides it**. Where no
+machine check exists, it reads `manual: <what a person looks at>` plus the reason. If a step has
+no verifiable outcome at all, it is too big and gets split.
+
+**Then you read it.** The command names the plan, its step count and its riskiest step, and asks
+which steps look wrong before anything is implemented. This is not politeness: under the leverage
+ordering that governs agent work, bad research produces thousands of bad lines, a bad plan
+hundreds, and a bad line one. Two hundred lines of plan is the cheapest review you will do all
+cycle — and it is the one everybody skips. You are not hunting defects; you are agreeing on the
+*why* and the *ordering*.
 
 **Mode B** reads the plan first, checks `Current step` and `Session handoff` against
 `git status --short` and the real code, and reports in three lines: what is done, what is next,
 what blocks it. After each finished step it updates the plan **in the same change set** as the
-code — tick the box, fill `Notes`, write real paths into the traceability table, move
-`Current step`.
+code — fill `Verified:` with the command it ran and what came back, *then* tick the box, fill
+`Notes`, write real paths and the deciding test into the traceability table, move `Current step`.
+No recorded run, no tick.
 
 **Mode C** is the impact analysis. It reads the traceability table **in reverse**: for every
 changed acceptance criterion it lists the steps and the code paths already built from it, and
@@ -185,19 +281,33 @@ deleted.
 **Argument hint:** `[path-to-spec.md] [runTests:true|false]`
 
 The readiness brief. It gathers `git status --short` and `git log --oneline -10`, reads the spec,
-its `.plan.md` sibling and `AGENTS.md`, then reports:
+its `.plan.md` sibling, `AGENTS.md` and `activeContext.md`, then reports:
 
+- **Verdict** — `READY` · `NOT READY` · `NOT READY — unverified`, followed by the blockers
 - **Current goal** — from the spec
 - **Constraints** — from `AGENTS.md` and the spec
 - **Architecture snapshot highlights** — the relevant parts
 - **Acceptance criteria** — each one marked satisfied or pending, **with evidence**
-- **Plan state** — open vs. finished steps, whether the traceability table names real code
-  paths, any criterion no step covers, any step whose `Verify:` was never run
+- **Plan state** — open vs. finished steps, whether the traceability table names real code paths
+  and a test per criterion, any criterion no step covers, any finished step whose `Verified:`
+  field is empty
 - **Do / Don't** — including your *Style & Output Preferences*
-- **Docs sync** — is the Memory Bank current, do spec and plan statuses match reality
+- **Docs sync** — `activeContext.md`'s `Last updated` line against your newest commit; do spec
+  and plan statuses match what it just read
 - **Next 3 steps** — concrete and actionable
 
-Tests run as part of it when the project has a test command.
+**Evidence has a definition, and it is narrow.** A test name plus its pass/fail output, a
+command plus its output, or a `file:line`. A step ID is not evidence. A sentence describing the
+implementation is not evidence — it is a restatement of the code by the thing that wrote the
+code. A criterion with no machine artifact behind it is `pending`, and if a human checked it,
+that is recorded as `pending (manual check by …)`.
+
+**The suite runs unless you decline**, and the verdict is `NOT READY — unverified` whenever it
+did not, however good the criteria look. It also **re-derives from the repository** rather than
+summarising the plan: it reads the code and the tests before the plan's claims about them, and
+treats a ticked box as a claim to check. If the same session implemented the work, it says so in
+one line at the top — the context that produced a gap is the worst placed to find it, and the
+least it can do is admit the conflict of interest.
 
 ---
 
@@ -217,8 +327,15 @@ Then it presents a **delta report** — what changed, why it matters, what it pr
 expected?"* and *"Anything else I should include?"*. Only after you confirm does it update the
 snapshot, `.memory-bank/systemPatterns.md` and `.memory-bank/activeContext.md`.
 
-Obvious drift (a brand-new top-level folder) is picked up automatically by the constitution's
-drift rule during normal work. This command is for the cases that need interpretation.
+The constitution's drift rule spots drift during normal work and **proposes** the update; this
+command is where the write happens. There is exactly one gate for that write, and it lives here.
+An earlier version let "obvious" drift be written immediately while this command asked first —
+which meant the same change resolved differently depending on which file happened to be in
+context. One action, one autonomy level.
+
+The drift rule is also scoped to **source** modules, entrypoints and top-level folders. Writing
+a spec, a plan or a Memory Bank file does not trigger it — otherwise every `/sdd-specify` run
+would start a drift check over a Markdown file in `backlog/`.
 
 ---
 
@@ -238,8 +355,15 @@ Moves specs between `backlog/`, `active/` and `done/` and keeps their status hon
   and de-duplicate together. A plan must never end up in a different folder than its spec.
 - **Separate status vocabularies.** A spec uses `Draft | In Progress | Implemented | Deprecated`;
   a plan uses `Not started | In Progress | Blocked | Done`. One never overwrites the other.
-- **Before `done/`:** the plan is checked too — every step ticked, the traceability table filled
-  with real code paths. If steps are still open, it says so and lets you decide.
+- **Before `done/`:** the plan is checked too — every step ticked **and its `Verified:` field
+  filled**, the traceability table filled with real code paths and a test per criterion. It asks
+  for the evidence: a `/sdd-compile` brief with a `READY` verdict, or the `Verified:` lines
+  themselves. Ticked boxes with no recorded run are not evidence; it names the criteria that
+  lack it and stops. If steps are still open, it says so and lets you decide.
+- **No plan beside the spec?** It asks why and records the answer in the spec. A deliberate fast
+  path is fine; a forgotten plan is not.
+- **A change that invalidates an `Implemented` spec** sets that spec to `Deprecated` and names
+  its successor. A `done/` folder that contradicts the repository is worse than an empty one.
 
 It always updates `.memory-bank/activeContext.md` when a spec becomes active or is completed:
 `## Active Spec` is set or cleared, `Current phase` and `## Next` are refreshed.
