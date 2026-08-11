@@ -56,7 +56,7 @@ claude
 
 - `CLAUDE.md` is one line — `@AGENTS.md` — so the constitution loads at session start, every
   session.
-- Type `/` and the nine `sdd-` commands appear. Claude Code discovers new files in
+- Type `/` and the ten `sdd-` commands appear. Claude Code discovers new files in
   `.claude/commands/` without a restart.
 - Nothing else is needed. `.claude/settings.json` ships with the template and is
   version-controlled.
@@ -87,12 +87,15 @@ explicitly so the setup survives a changed default:
   "chat.useClaudeMdFile": false,
   "chat.instructionsFilesLocations": { ".claude/rules": true },
   "chat.promptFilesLocations": { ".github/prompts": true },
-  "chat.agentFilesLocations": { ".github/agents": true, ".claude/agents": true }
+  "chat.agentFilesLocations": { ".github/agents": true, ".claude/agents": false }
 }
 ```
 
 `chat.useClaudeMdFile` is deliberately **off**: Copilot reads `AGENTS.md` natively, so the
-one-line import file would be redundant for it. See [Interop Matrix](Interop-Matrix).
+one-line import file would be redundant for it. `.claude/agents` is off too: that folder holds
+the deep scan's scout in Claude dialect, and VS Code reading it would surface a duplicate
+scout with an unrestricted tool set — its VS Code twin lives in `.github/agents/`. See
+[Interop Matrix](Interop-Matrix).
 
 ## 4 · Run `/sdd-setup` once
 
@@ -106,15 +109,22 @@ The wizard:
    anything else. It is stored as `DocLanguage` in `AGENTS.md` and governs the language of your
    Memory Bank, your specs and your project README from that point on. FeatherSpec's own wiring
    stays English.
-2. Asks about project name, primary users, tech stack, architecture style, entrypoints, quality
+2. **Asks whether this is a new project or existing software**, stating its guess first.
+   Existing software routes into the deep architecture scan (see below); a new project
+   continues here.
+3. Asks about project name, primary users, tech stack, architecture style, entrypoints, quality
    gates and coding preferences.
-3. Seeds `.memory-bank/projectbrief.md`, `techContext.md`, `systemPatterns.md` and
+4. Seeds `.memory-bank/projectbrief.md`, `techContext.md`, `systemPatterns.md` and
    `activeContext.md` in that language.
-4. Captures a first `architecture:` snapshot in `AGENTS.md` from the actual folder layout, and
+5. Captures a first `architecture:` snapshot in `AGENTS.md` from the actual folder layout, and
    asks you to confirm anything it had to assume.
-5. Records your stated style preferences under *Style & Output Preferences* in `AGENTS.md`.
+6. Records your stated style preferences under *Style & Output Preferences* in `AGENTS.md`.
 
 You only run this once per repository.
+
+Adopting an existing codebase? Answer **existing software** at the wizard's project-mode
+question — it routes into a deep architecture scan that builds the snapshot from your code;
+the walkthrough lives in [Adopting an Existing Codebase](Adopting-an-Existing-Codebase).
 
 ## 5 · Verify what actually loaded
 

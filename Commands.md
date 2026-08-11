@@ -1,6 +1,6 @@
 # Commands
 
-Both tools expose the same nine `/sdd-*` commands, because both execute the same body file
+Both tools expose the same ten `/sdd-*` commands, because both execute the same body file
 under `.claude/commands/`. Claude Code runs those files directly; GitHub Copilot reaches them
 through a one-line loader in `.github/prompts/`.
 
@@ -13,12 +13,14 @@ through a one-line loader in `.github/prompts/`.
 | [`/sdd-plan`](#sdd-plan) | Spec → persisted baby-step plan file (research, resume, impact analysis) |
 | [`/sdd-compile`](#sdd-compile) | Readiness check: verdict, evidence per acceptance criterion, tests, docs sync |
 | [`/sdd-architecture-update`](#sdd-architecture-update) | Detect drift, update snapshot + Memory Bank (confirmation gate) |
+| [`/sdd-architecture-scan`](#sdd-architecture-scan) | Deep, resumable analysis of an existing codebase → fingerprint (first run and refresh) |
 | [`/sdd-lifecycle`](#sdd-lifecycle) | Spec status and moves between `backlog/`, `active/`, `done/` |
 | [`/sdd-style-update`](#sdd-style-update) | Capture coding style preferences into `AGENTS.md` |
 
 **Recommended flow:** `/sdd-specify` → `/sdd-clarify` → `/sdd-plan` → **read the plan** →
 implement → `/sdd-compile` → `/sdd-lifecycle`. Run `/sdd-architecture-update` whenever the
-structure changes.
+structure changes. On a brownfield repository, run `/sdd-architecture-scan` before the first
+spec — see [Adopting an Existing Codebase](Adopting-an-Existing-Codebase).
 
 Two things in that flow are not commands. `/sdd-clarify` is, but the **plan review** is yours —
 and it is the highest-leverage minute in the cycle, because a wrong step produces hundreds of
@@ -95,6 +97,13 @@ Development, then runs the wizard.
 **Step 0 is always the same question:** *"In which language should the project documentation
 Markdown files be written?"* If you do not answer, it infers the language from the conversation.
 The answer is written to `DocLanguage` in `AGENTS.md` — the only place it lives.
+
+**Step 1 asks what kind of repository this is.** It counts the source files outside the
+template's own folders, states its guess, then asks: *"Is this a new project, or existing
+software we are adopting?"* New project → the wizard below runs unchanged. Existing software →
+it collects only the answers a human must give (project name, users, coding preferences) and
+runs `/sdd-architecture-scan`, which answers the rest from the code — see
+[Adopting an Existing Codebase](Adopting-an-Existing-Codebase).
 
 **Then it reads your repository before asking anything else** — manifests and lock files for the
 stack, the tree's top two levels for entrypoints and modules, CI config and test scripts for
@@ -333,9 +342,61 @@ An earlier version let "obvious" drift be written immediately while this command
 which meant the same change resolved differently depending on which file happened to be in
 context. One action, one autonomy level.
 
+**Paired with `/sdd-architecture-scan`.** When reconciliation is not enough — several
+structures the snapshot cannot place, snapshot paths that no longer exist, a focus area
+sitting under `unmapped:` — the delta report recommends the deep scan instead of guessing. In
+the other direction the scan never writes the snapshot itself: it ends by running this
+workflow with its distilled findings as the observed state, so this confirmation gate stays
+the snapshot's only write gate. A confirmed scan merge also sets `last deep scan` in the
+snapshot comment, and when `.architecture/` maps exist, the affected ones are updated in the
+same change set.
+
 The drift rule is also scoped to **source** modules, entrypoints and top-level folders. Writing
 a spec, a plan or a Memory Bank file does not trigger it — otherwise every `/sdd-specify` run
 would start a drift check over a Markdown file in `backlog/`.
+
+---
+
+## `/sdd-architecture-scan`
+
+**Argument hint:** `[focus path]` *(optional)*
+
+The brownfield entry: a deep, resumable analysis of an existing codebase that ends in the
+`architecture:` fingerprint. `/sdd-setup` runs it for you when you answer **existing
+software**; type it yourself for the first scan of an adopted repository, or to refresh a
+stale fingerprint — with a focus path, only that subtree is re-analyzed and merged.
+
+**The files decide where it resumes, not the conversation.** No `.sdd-scan/_worklist.md` →
+inventory runs. Worklist with pending units → scouts run. Everything done, or you say
+*"distill what we have"* → synthesis runs. Close a session mid-scan and the next invocation
+continues from the worklist with no repeated work.
+
+**Inventory is git-only**, so it works wherever the repository does: `git ls-files` for tree
+shape and manifests, `git rev-list --count` per folder for change frequency as a priority
+signal. Facts go to `.sdd-scan/_inventory.md`, proposed analysis units to
+`.sdd-scan/_worklist.md` — and then it stops at the **worklist gate**: unit boundaries need
+human interpretation, so it says what it guessed and asks what to merge, split or defer. It
+never proceeds on an unconfirmed worklist. That is the only gate this command adds.
+
+**Scouts** — one isolated `sdd-scout` agent per pending unit, at most three in parallel —
+each analyze exactly one unit, write one report under `.sdd-scan/reports/` in `DocLanguage`,
+and return at most five summary lines. A unit too large for one honest report is split into
+child units on the worklist instead (depth capped at 3). Environments that cannot delegate
+fall back to one unit per turn, worklist updated each time.
+
+**Synthesis** merges reports bottom-up under strict curation — nothing an agent can infer
+from the code in seconds, path patterns over path lists, documented commands executed once
+(network-reaching ones ask first), the *why* into `systemPatterns.md`, the facts into
+`techContext.md`. If the snapshot cap would evict navigation facts, per-module detail
+cascades into `.architecture/<unit>.md` maps.
+
+**It grades itself before handing over:** ten navigation questions, answered blind from the
+distilled result, then verified against the repository — the score goes into the delta
+report. The snapshot itself is written only by `/sdd-architecture-update`, which the scan
+runs at the end exactly as if you had typed it. After a confirmed merge it asks once whether
+to delete the raw `.sdd-scan/` analysis.
+
+Full walkthrough with a transcript: [Adopting an Existing Codebase](Adopting-an-Existing-Codebase).
 
 ---
 
@@ -369,7 +430,7 @@ It always updates `.memory-bank/activeContext.md` when a spec becomes active or 
 `## Active Spec` is set or cleared, `Current phase` and `## Next` are refreshed.
 
 These rules are deliberately restated inside the command body — see
-[Design Decisions](Design-Decisions#the-three-documented-exceptions).
+[Design Decisions](Design-Decisions#the-documented-exceptions).
 
 ---
 

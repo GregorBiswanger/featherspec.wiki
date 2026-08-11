@@ -4,7 +4,7 @@ Why FeatherSpec is shaped the way it is. Every rule here has a cost attached to 
 
 ## One rule, one place
 
-**No rule and no workflow is written down twice** — apart from three reinforcements listed
+**No rule and no workflow is written down twice** — apart from the reinforcements listed
 below, which are deliberate and documented.
 
 - **`AGENTS.md` is the only place mutable state lives** — `DocLanguage`, the `architecture:`
@@ -32,6 +32,7 @@ read**, which is too late for a workflow that is creating or moving that very fi
 | Spec essentials (`DocLanguage`, the `**Status:**` line, the document structure) | `commands/sdd-specify.md` | a brand-new spec has not been read, so `.claude/rules/specs.md` may not have loaded yet |
 | Plan essentials (`DocLanguage`, naming, the `**Status:**` line, the file structure) | `commands/sdd-plan.md` | same reason — a brand-new plan file has not been read, so `.claude/rules/plans.md` may not have loaded yet |
 | Lifecycle safety rules (one folder at a time, delete the original, duplicate check, plan travels with spec) | `commands/sdd-lifecycle.md` | this workflow performs the moves and deletions; the safety rules must be in front of the model as it acts |
+| Report schema and map budgets (owned by `.claude/rules/architecture-map.md`) | `commands/sdd-architecture-scan.md` | a scout runs in a fresh context, and a brand-new `.architecture/` map has never been read — the rule would not be loaded at the moment it matters |
 
 `AGENTS.md` remains authoritative in every case: **if a copy ever diverges, fix the copy.** Do
 not "clean up" these by deleting them — each one is load-order insurance, and removing it
@@ -51,6 +52,20 @@ not have, a memory-sync rule missing its "same change set" clause, a preference 
 rewrite clause. All five had drifted from the original before anyone noticed. It is a pointer
 now.
 
+## One scout, two dialects
+
+The deep scan's `sdd-scout` agent must exist for both tools, and it is the one artifact where
+a single shared file is impossible: Claude Code wants `tools: Read, Grep, Glob, Write` — a
+comma-separated string — while VS Code wants `tools: ['read', 'search', 'edit']` as a YAML
+array, plus `user-invocable: false` to keep a subagent-only worker out of the persona
+dropdown. So the scout ships twice, `.claude/agents/sdd-scout.md` and
+`.github/agents/sdd-scout.agent.md`, with **byte-identical bodies** and an annotation in each
+naming the other. It is the same both-ends rule as every other documented exception: an
+unlabelled deliberate duplication is indistinguishable from an accident, and the next
+contributor deletes it. Because VS Code also reads Claude-format files from `.claude/agents/`,
+the shipped settings turn that location off — otherwise it would surface a second scout whose
+Claude-dialect tool string VS Code cannot restrict.
+
 ## One action, one autonomy level
 
 A gate that exists in one file and not in another is not a gate — the effective behaviour is
@@ -64,6 +79,21 @@ with *ask first* naming the operations whose blast radius reaches your codebase 
 Markdown file (dependencies, migrations, deleting or moving files, git writes, network calls).
 The earlier version had no *ask first* tier at all, and every gate in the repository protected a
 document while nothing protected the code.
+
+`/sdd-architecture-scan` keeps the invariant intact: the scan analyzes, but it never writes the
+snapshot. It ends by running `/sdd-architecture-update` with its distilled findings as the
+observed state, so the snapshot still has exactly one write path and one confirmation gate — a
+deep scan changes how much the delta report knows, not who holds the pen.
+
+## One volatile folder
+
+`.sdd-scan/` is the only folder in the template whose contents are disposable by design:
+inventory, worklist and scout reports — the scan's working state, not its product. It is
+gitignored because analysis scratch is machine-local, can get large, and must never look like
+curated documentation. Everything worth keeping is distilled onward into the snapshot, the
+`.architecture/` maps and the Memory Bank before the scan offers to delete the folder. The
+worklist is also what makes the scan resumable across sessions; committing it for a shared
+scan is the documented team-resume option in [Configuration](Configuration#sdd-scan).
 
 ## No skills on purpose
 

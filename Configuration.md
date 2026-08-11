@@ -9,7 +9,8 @@ yourself.
 Lives in `AGENTS.md`, and only there:
 
 ```yaml
-DocLanguage: English # default; /sdd-setup may change this
+DocLanguage: English # default; /sdd-setup may change this. Governs the user's project docs
+                     # (Memory Bank, specs, README); the template's own wiring stays English.
 ```
 
 It governs the language of **your project documentation** — the Memory Bank, your specs and
@@ -23,6 +24,7 @@ Every command writes its output in `DocLanguage`, including the interviews and r
 Also in `AGENTS.md`, also only there:
 
 ```yaml
+# last reconciled: never · last deep scan: never
 architecture:
   style: 'TBD'
   entrypoints:
@@ -33,10 +35,25 @@ architecture:
     - 'TBD'
 ```
 
-`/sdd-setup` fills it in for the first time; `/sdd-architecture-update` reconciles it with the
-real tree later. The assistant also runs a best-effort drift check at the start of any task that
-creates, moves or deletes files: obvious drift is fixed immediately, ambiguous drift is
-summarised and confirmed with you first.
+`/sdd-setup` fills it in for the first time — on existing software it offers
+`/sdd-architecture-scan`, which builds it from the code — and `/sdd-architecture-update`
+reconciles it with the real tree later. The assistant spots drift during normal work and
+**proposes** the update; the write itself happens only behind `/sdd-architecture-update`'s
+confirmation gate, and when drift is too large to reconcile confidently, the delta report
+recommends `/sdd-architecture-scan` instead. The comment line records when each last
+happened.
+
+## `.sdd-scan/`
+
+`/sdd-architecture-scan` keeps its working state — inventory, worklist, scout reports — under
+`.sdd-scan/`. It is the template's only volatile folder: gitignored, safe to delete at any
+time (everything curated moves on to the snapshot, the `.architecture/` maps and the Memory
+Bank), and the reason a scan survives any interruption — the worklist is the resume point, and
+the scan offers the cleanup itself after a confirmed merge.
+
+**Team resume:** scan state is machine-local by default. To let a colleague continue a
+half-finished scan, remove the `.sdd-scan/` lines from `.gitignore` and commit the folder; the
+next `/sdd-architecture-scan` on any machine resumes from the committed worklist.
 
 ## Shared vs. local Claude settings
 
@@ -101,8 +118,9 @@ Copilot-only later — see [Committing to One Tool](Committing-to-One-Tool).
 
 ## `.vscode/settings.json`
 
-Every path FeatherSpec relies on is already a VS Code default. The shipped file restates them so
-the setup survives a changed default or an overriding workspace:
+Every path FeatherSpec relies on is already a VS Code default. The shipped file restates them —
+and deliberately flips `.claude/agents` off — so the setup survives a changed default or an
+overriding workspace:
 
 ```json
 {
@@ -110,9 +128,12 @@ the setup survives a changed default or an overriding workspace:
   "chat.useClaudeMdFile": false,
   "chat.instructionsFilesLocations": { ".claude/rules": true },
   "chat.promptFilesLocations": { ".github/prompts": true },
-  "chat.agentFilesLocations": { ".github/agents": true, ".claude/agents": true }
+  "chat.agentFilesLocations": { ".github/agents": true, ".claude/agents": false }
 }
 ```
 
 `chat.useClaudeMdFile` is off because Copilot reads `AGENTS.md` natively — the one-line
-`CLAUDE.md` import file would be redundant for it. See [Interop Matrix](Interop-Matrix).
+`CLAUDE.md` import file would be redundant for it. `.claude/agents` is off because that folder
+holds the deep scan's scout in Claude dialect, and VS Code reading it would surface a duplicate
+scout with an unrestricted tool set — the VS Code dialect lives in `.github/agents/`. See
+[Interop Matrix](Interop-Matrix).

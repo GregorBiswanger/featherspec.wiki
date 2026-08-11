@@ -6,6 +6,7 @@
 **Start here**
 
 - [Getting Started](Getting-Started)
+- [Adopting an Existing Codebase](Adopting-an-Existing-Codebase)
 - [Hands-On Walkthrough](Hands-On-Walkthrough)
 - [Commands](Commands)
 
