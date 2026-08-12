@@ -364,7 +364,10 @@ would start a drift check over a Markdown file in `backlog/`.
 The brownfield entry: a deep, resumable analysis of an existing codebase that ends in the
 `architecture:` fingerprint. `/sdd-setup` runs it for you when you answer **existing
 software**; type it yourself for the first scan of an adopted repository, or to refresh a
-stale fingerprint — with a focus path, only that subtree is re-analyzed and merged.
+stale fingerprint — with a focus path, only that subtree is re-analyzed and merged. It is
+token-intensive and says so up front — value, a planning figure and the cost levers —
+before the first phase runs; numbers in
+[Adopting an Existing Codebase](Adopting-an-Existing-Codebase#what-does-a-scan-cost).
 
 **The files decide where it resumes, not the conversation.** No `.sdd-scan/_worklist.md` →
 inventory runs. Worklist with pending units → scouts run. Everything done, or you say
@@ -379,8 +382,9 @@ human interpretation, so it says what it guessed and asks what to merge, split o
 never proceeds on an unconfirmed worklist. That is the only gate this command adds.
 
 **Scouts** — one isolated `sdd-scout` agent per pending unit, at most three in parallel —
-each analyze exactly one unit, write one report under `.sdd-scan/reports/` in `DocLanguage`,
-and return at most five summary lines. A unit too large for one honest report is split into
+each analyze exactly one unit reading file heads by default (full files only on budgeted
+triggers, audited in the report header), write one report under `.sdd-scan/reports/` in
+`DocLanguage`, and return at most five summary lines. A unit too large for one honest report is split into
 child units on the worklist instead (depth capped at 3). Environments that cannot delegate
 fall back to one unit per turn, worklist updated each time.
 

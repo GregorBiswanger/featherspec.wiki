@@ -43,16 +43,17 @@ The scan itself moves through three phases:
 `.sdd-scan/_inventory.md`; proposed analysis units with priorities go to
 `.sdd-scan/_worklist.md`.
 
-**The worklist gate.** Unit boundaries need human interpretation, so the scan stops and shows
-you what it guessed:
+**The worklist gate.** Unit boundaries — and each unit's depth tier (deep / standard /
+shallow: roots get the full read ladder, periphery gets heads only, honestly declared) —
+need human interpretation, so the scan stops and shows you what it guessed:
 
 ```text
-Proposed analysis units (confirm, or tell me what to merge, split or defer):
+Proposed analysis units (confirm, or tell me what to merge, split, defer or re-tier):
 
-| # | Unit            | Path                    | Depth | Priority | Status  |
-| 1 | Ordering API    | src/Ordering.API/       | 1     | high     | pending |
-| 2 | Basket API      | src/Basket.API/         | 1     | high     | pending |
-| 3 | Web app         | src/WebApp/             | 1     | medium   | pending |
+| # | Unit            | Path                    | Depth | Priority | Tier     | Status  |
+| 1 | Ordering API    | src/Ordering.API/       | 1     | high     | deep     | pending |
+| 2 | Basket API      | src/Basket.API/         | 1     | high     | standard | pending |
+| 3 | Web app         | src/WebApp/             | 1     | medium   | standard | pending |
 …
 
 > merge 1 and 2, they share one deployment
@@ -64,8 +65,12 @@ unconfirmed. It is the only gate the scan adds.
 
 **Scouts (Phase B).** One isolated `sdd-scout` agent per pending unit, at most three in
 parallel — a Claude Code project subagent or a VS Code custom agent run as a subagent, same
-shared body. Each scout analyzes exactly one unit, writes one report to
-`.sdd-scan/reports/`, in your `DocLanguage`, and returns at most five summary lines. A unit
+shared body. Scouts climb a read ladder instead of reading everything: locate via outline,
+index or grep, read file **heads** (~first 60 lines) by default, and open full files only on
+budgeted triggers — entry points, contracts, one representative per recognized pattern, or
+genuine uncertainty; the report header audits the count (`full reads: n/cap`). Each scout
+analyzes exactly one unit, writes one report to `.sdd-scan/reports/`, in your
+`DocLanguage`, and returns at most five summary lines. A unit
 too large or incoherent for one honest report (heuristic: no single recognizable pattern, or
 clearly beyond ~150 relevant files) is not analyzed shallowly — the scout proposes child
 units instead, which join the worklist with a depth capped at 3. If an environment cannot
@@ -118,6 +123,19 @@ unit's internal pattern, entry points, task playbooks, deviations and traps — 
 snapshot keeps one line and a `map:` reference per module. No cascade needed, no folder: on
 small and mid-size repositories `.architecture/` never exists.
 
+## What does a scan cost?
+
+A planning rule of thumb, not a guarantee — the dominant variable is the scouts' read
+discipline (head-reads by default, full files only against a per-unit budget: standard 10,
+roots up to 20, shallow ≤ 3): roughly **~50k tokens per leaf unit** (range 30–100k, shallow
+units far below), plus **~5–20k per synthesis node**, plus the one-off inventory. The
+biggest price lever is the model the scouts run on — they inherit your session model, and
+[Configuration](Configuration#scout-model) shows how to run them cheaper (a per-session
+model choice or a local pin), with the navigation self-test as the quality gate. A 13–15-unit scan of a repository the size of `dotnet/eShop` lands in the order
+of **0.8–1.2M tokens**. Two levers keep large repositories affordable: defer low-priority
+units at the worklist gate (they stay visible under `unmapped:`), and rescan with a focus
+path instead of rescanning the world.
+
 ## FAQ
 
 **Huge monorepo?** The worklist gate is where you defer: keep the high-churn units, mark the
@@ -139,3 +157,8 @@ mid-scan).
 schema, same gates — the fingerprints are structurally equivalent; wording may differ. VS
 Code environments that cannot delegate to subagents use the sequential fallback and arrive at
 the same files, one unit per turn.
+
+**Can more than three scouts run in parallel?** Three is a declared default protecting the
+permission-prompt experience and the tools' own concurrency limits — correctness never
+depends on it, because the worklist makes any degree of parallelism safe. An explicit request
+in your invocation ("run up to 6 scouts") overrides it; no configuration needed.

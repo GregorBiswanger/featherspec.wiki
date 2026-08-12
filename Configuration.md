@@ -10,7 +10,7 @@ Lives in `AGENTS.md`, and only there:
 
 ```yaml
 DocLanguage: English # default; /sdd-setup may change this. Governs the user's project docs
-                     # (Memory Bank, specs, README); the template's own wiring stays English.
+                     # (Memory Bank, specs, README) and all workflow dialogue; wiring stays English.
 ```
 
 It governs the language of **your project documentation** — the Memory Bank, your specs and
@@ -54,6 +54,28 @@ the scan offers the cleanup itself after a confirmed merge.
 **Team resume:** scan state is machine-local by default. To let a colleague continue a
 half-finished scan, remove the `.sdd-scan/` lines from `.gitignore` and commit the folder; the
 next `/sdd-architecture-scan` on any machine resumes from the committed worklist.
+
+## Scout model
+
+The `sdd-scout` agent files ship **without** a `model:` field — scouts inherit your session
+model. That is deliberate: the template prescribes no model in either tool; which model does
+the reading is your call, per session or per repository.
+
+The cost mechanics, so the call is informed: the scan's biggest price lever is the model the
+scouts run on. The simplest control is picking a cheaper model for the whole scan session.
+Both dialects also support pinning locally — `model: haiku` in the Claude dialect (a
+generation-stable alias) or e.g. `model: ['Claude Haiku 4.5', 'GPT-5 mini']` in the VS Code
+dialect (a prioritized list; VS Code resolves invocation parameter → frontmatter → main
+model, and a subagent can never exceed the main model's cost tier). Cheap models are a
+reasonable fit for scouts: since the read ladder their job is a tight corset (schema,
+budgets, split rule, name-trap rule), and Claude Code's own built-in Explore agent runs on
+`haiku` for the same reason — while the synthesis (Phase C) benefits from a capable model.
+
+Whatever you choose, quality is gated, not assumed: the navigation self-test (≥ 8/10) plus
+the surface-cue probe decide. A cheap model that passes has earned its place; one that fails
+has refuted the saving itself. If you do pin locally: model display names age — re-check
+them when updating the template; the Copilot cloud agent ignores VS-Code-specific
+frontmatter properties, so extra fields break nothing there.
 
 ## Shared vs. local Claude settings
 
