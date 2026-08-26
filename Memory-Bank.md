@@ -125,3 +125,13 @@ visible source of truth.
 
 To re-enable it, set it to `true` or remove the key. Copilot ignores the setting entirely. See
 [Configuration](Configuration#auto-memory-is-off-on-purpose).
+
+## Keeping it lean
+
+Memory Bank files only earn their keep while they stay short, current and non-redundant —
+every line here loads into future context windows. When they have grown past their purpose
+(finished episodes in `activeContext.md`, duplicated facts, stale claims, verbose prose),
+run [`/sdd-clean`](Commands#sdd-clean): it analyzes every file against its declared purpose,
+previews a cleanup plan with an estimated token reduction, compacts semantically behind one
+gate, and always preserves decisions, constraints and conventions. `/sdd-architecture-update`
+recommends it when it notices visible growth — it never cleans up on its own.

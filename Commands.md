@@ -1,6 +1,6 @@
 # Commands
 
-Both tools expose the same eleven `/sdd-*` commands, because both execute the same body file
+Both tools expose the same twelve `/sdd-*` commands, because both execute the same body file
 under `.claude/commands/`. Claude Code runs those files directly; GitHub Copilot reaches them
 through a one-line loader in `.github/prompts/`.
 
@@ -17,6 +17,7 @@ through a one-line loader in `.github/prompts/`.
 | [`/sdd-lifecycle`](#sdd-lifecycle) | Spec status and moves between `backlog/`, `active/`, `done/` |
 | [`/sdd-style-update`](#sdd-style-update) | Capture coding style preferences into `AGENTS.md` |
 | [`/sdd-featherspec-update`](#sdd-featherspec-update) | Template version check + safe update from a newer release (customizations preserved) |
+| [`/sdd-clean`](#sdd-clean) | Context cleanup: dedupe and compact the persistent markdown safely, with a token report |
 
 **Recommended flow:** `/sdd-specify` → `/sdd-clarify` → `/sdd-plan` → **read the plan** →
 implement → `/sdd-compile` → `/sdd-lifecycle`. Run `/sdd-architecture-update` whenever the
@@ -482,3 +483,31 @@ an interrupted run resumes cleanly from its files.
 
 After an update that added prompt files, **VS Code needs a full restart** to discover them
 (Claude Code does not). Full walkthrough: [Updating & Versioning](Updating-and-Versioning).
+
+---
+
+## `/sdd-clean`
+
+**Argument hint:** `[focus file]` *(optional — default: everything in scope)*
+
+Persistent markdown is a paid resource: every line loads into future context windows. This
+command keeps the Memory Bank and the curated architecture maps at *as little as possible,
+as much as necessary* — and it is the only place cleanup happens; other commands may
+recommend it, never perform it as a side effect.
+
+**What it checks, per file and in order:** misplaced content (moved to its declared home,
+not deleted) · duplicated knowledge (one canonical home) · stale claims (spot-checked
+against the repository — git history is the archive) · inventories rediscoverable from the
+code in seconds · finished episodes lingering in `activeContext.md` · verbosity that adds no
+meaning · the file's own size budget. It judges semantic usefulness, not raw size.
+
+**What it never does:** remove architectural decisions, constraints, business rules,
+security requirements, conventions or non-obvious knowledge just to save tokens — unsure
+means keep and list for your review. Snapshot drift hands over to
+`/sdd-architecture-update`'s gate; specs and plans get report-only findings.
+
+**How it runs:** analyze → present the cleanup plan with an estimated token count
+(tokens ≈ bytes ÷ 4, stated as an estimate) → one yes for the listed edits, every uncertain
+item asked individually → apply by replacing and consolidating, never appending → validate
+and report before/after tokens with the reduction. Re-running after a cleanup is safe:
+already-optimized files are left untouched.

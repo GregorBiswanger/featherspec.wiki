@@ -61,7 +61,7 @@ claude
 
 - `CLAUDE.md` is one line — `@AGENTS.md` — so the constitution loads at session start, every
   session.
-- Type `/` and the eleven `sdd-` commands appear. Claude Code discovers new files in
+- Type `/` and the twelve `sdd-` commands appear. Claude Code discovers new files in
   `.claude/commands/` without a restart.
 - Nothing else is needed. `.claude/settings.json` ships with the template and is
   version-controlled.

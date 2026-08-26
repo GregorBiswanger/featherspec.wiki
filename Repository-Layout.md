@@ -78,7 +78,7 @@ files, and link back to `AGENTS.md` for the policy.
 
 ## `.claude/commands/` — the workflow bodies
 
-Eleven files, one per command. Claude Code exposes each as `/<filename-without-extension>`. Each
+Twelve files, one per command. Claude Code exposes each as `/<filename-without-extension>`. Each
 body carries frontmatter:
 
 ```markdown

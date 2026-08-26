@@ -16,7 +16,7 @@ deliberate: see [Design Decisions](Design-Decisions#deliberate-constraints-in-th
 ### Why are there no skills?
 
 Both tools read every skill's `name` and `description` up front so the model can decide to load
-it — which means eleven workflow descriptions in the system prompt of every request. These
+it — which means twelve workflow descriptions in the system prompt of every request. These
 workflows have side effects and should run only when you type them, so they are *commands*
 instead. Full reasoning: [Design Decisions](Design-Decisions#no-skills-on-purpose).
 
