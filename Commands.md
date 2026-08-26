@@ -231,7 +231,8 @@ It never edits the spec. Unresolved items belong in *Open points*, and that call
 **Argument hint:** `[path to spec or plan]`
 
 Planning produces a **file**, not a chat answer. A plan that lives only in the chat is gone when
-the session ends.
+the session ends. The command puts the model in a **software-architect role**: it decides the
+*how*, grounded in the repository as it is and in source-backed facts — the spec owns the *what*.
 
 It picks one of three modes automatically:
 
@@ -241,10 +242,12 @@ It picks one of three modes automatically:
 | A plan exists and work is unfinished | **B — resume** |
 | A plan exists but the spec changed | **C — re-plan the delta** |
 
-**Mode A** reads the spec, `AGENTS.md` and the Memory Bank; surveys the code the spec actually
+**Mode A** reads the spec, `AGENTS.md` and the Memory Bank — including the **quality gates**
+`techContext.md` records (test, build, lint commands), which the plan names in its Approach
+block and whose full run is always the final step; surveys the code the spec actually
 touches (entrypoints, modules, the existing test setup); researches anything it would otherwise
-guess; decomposes the work into baby steps; writes the plan file — then **stops** and hands it
-to you. Planning does not change code.
+guess; decomposes the work into baby steps; writes the plan file and sets the spec's
+`**Plan:**` line to link it — then **stops** and hands it to you. Planning does not change code.
 
 **If the survey contradicts the spec, it stops rather than plans around it.** A criterion that
 assumes behaviour the code does not have, or ignores a caller it would break, is a spec defect —
@@ -255,8 +258,9 @@ numbered steps is how a small misunderstanding becomes an expensive one.
 that cannot be verified from the repo, version-specific behaviour, a protocol or regulation, or
 a pattern where the model's knowledge may be stale, it uses its web search or fetch capability
 and records every source under `## Research` with a link and a retrieval date. No link, no
-claim. If no web access is available it says so plainly and marks the affected steps as
-assumptions.
+claim. Where the tool supports subagents, each lookup is delegated to an isolated agent so
+only the distilled, source-backed finding enters the planning context. If no web access is
+available it says so plainly and marks the affected steps as assumptions.
 
 **Baby steps** have a fixed shape: one concern each, small enough to read in one diff, ordered
 so the repo keeps working after every step, tied to the acceptance criteria they serve — and
@@ -282,7 +286,9 @@ No recorded run, no tick.
 changed acceptance criterion it lists the steps and the code paths already built from it, and
 reports that *before* editing anything. New steps are appended, existing IDs are never
 renumbered (they are references), obsolete steps are struck with a one-line reason rather than
-deleted.
+deleted. When the pair already sits in `done/`, the impact report comes first and the command
+then proposes the **reactivation move** via `/sdd-lifecycle` — pair back to `active/`, spec and
+plan `In Progress`; a new slice of work gets a successor spec instead.
 
 ---
 

@@ -33,6 +33,10 @@ Memory Bank.
 a `done/` folder built on self-assessment is a record of optimism wearing the costume of a
 verification record.
 
+An `Implemented` spec whose behaviour is *changing* is not deprecated — it is **reactivated**:
+the pair moves back to `active/`, spec and plan both `In Progress`, after `/sdd-plan` Mode C
+has reported the impact (criterion → steps → code paths) from the traceability table.
+
 If a later change invalidates an already-`Implemented` spec, set that spec to `Deprecated` and
 name the spec that supersedes it. A `done/` folder whose contents contradict the repository is
 worse than an empty one — that is why FeatherSpec now ships with `.specs/` empty rather than
@@ -59,6 +63,7 @@ not, and renumbered consecutively so there are no gaps. Headings are written in 
 # <Title>
 
 **Status:** Draft
+**Plan:** _none yet_
 
 ## 1. Summary
 ## 2. Goal and problem
@@ -155,8 +160,12 @@ documented · docs and the architecture snapshot were updated where needed.
 
 ## Approach
 
-Two or three sentences: the strategy, why the steps are ordered this way, and which
-`.memory-bank/*` files the implementation will touch.
+Two or three sentences: the strategy, the chosen technologies with a one-line why each,
+why the steps are ordered this way, and which `.memory-bank/*` files the implementation
+will touch.
+
+**Quality gates:** <the commands from `techContext.md` that Verify lines draw on; the
+final step runs them all>
 
 ## Research
 
