@@ -8,7 +8,28 @@ later command navigates by.
 
 The point of the fingerprint is to replace exploration. An agent that can answer *"where do I
 add X?"* from `AGENTS.md` alone does not spend its first ten tool calls rediscovering your
-folder layout — in either tool, in every session.
+folder layout — in either tool, in every session. And it scales: from a single service to
+large enterprise repositories — the worklist gate, the depth tiers and `unmapped:` keep even
+big scans affordable (see the FAQ below).
+
+## Installing into an existing repository
+
+An existing project does not start from "Use this template" — you copy the template's files
+into your repository instead. Fetch the template next to your project
+(`npx degit GregorBiswanger/featherspec featherspec-tmp`, or a plain clone) and copy:
+
+- `AGENTS.md` and `CLAUDE.md` — if you already have an `AGENTS.md`, merge FeatherSpec's
+  sections into yours rather than replacing it; it is the single source of truth for both
+  tools
+- `.claude/` (rules, command bodies, the scout agent, shared settings)
+- `.github/prompts/` and `.github/agents/` — merged into your existing `.github/`
+- `.specs/` and `.memory-bank/` (empty scaffolds)
+- `.vscode/settings.json` — merge the keys if you have your own
+- the template's `.gitignore` entries (the local-settings block and `.sdd-scan/`)
+
+That is the whole installation — no build, no dependencies. This exact overlay is what this
+feature's validation used on `dotnet/eShop`. Then run `/sdd-setup` and answer **existing
+software**.
 
 ## What the scan produces — and what it deliberately does not
 

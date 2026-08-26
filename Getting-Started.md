@@ -43,9 +43,12 @@ git init
 ```
 
 **Adding it to an existing project?** Copy `AGENTS.md`, `CLAUDE.md`, `.claude/`, `.github/prompts/`,
-`.github/agents/`, `.vscode/settings.json`, `.specs/` and `.memory-bank/` into your repository. If
-you already have an `AGENTS.md`, merge FeatherSpec's sections into yours rather than replacing
-it — it is the single source of truth for both tools.
+`.github/agents/`, `.vscode/settings.json`, `.specs/` and `.memory-bank/` into your repository,
+plus the template's `.gitignore` entries (the local-settings block and `.sdd-scan/`). If you
+already have an `AGENTS.md`, merge FeatherSpec's sections into yours rather than replacing
+it — it is the single source of truth for both tools. The full brownfield path — including the
+deep architecture scan, up to enterprise-size repositories — lives in
+[Adopting an Existing Codebase](Adopting-an-Existing-Codebase).
 
 ## 2 · Open it in Claude Code
 
