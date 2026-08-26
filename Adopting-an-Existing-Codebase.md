@@ -134,7 +134,9 @@ biggest price lever is the model the scouts run on — they inherit your session
 model choice or a local pin), with the navigation self-test as the quality gate. A 13–15-unit scan of a repository the size of `dotnet/eShop` lands in the order
 of **0.8–1.2M tokens**. Two levers keep large repositories affordable: defer low-priority
 units at the worklist gate (they stay visible under `unmapped:`), and rescan with a focus
-path instead of rescanning the world.
+path instead of rescanning the world. Model advice in one line: scouts are cheap-model
+territory, synthesis rewards a reasoning model — see
+[Configuration](Configuration#model-choice-per-workflow).
 
 ## FAQ
 

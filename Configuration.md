@@ -77,6 +77,18 @@ has refuted the saving itself. If you do pin locally: model display names age �
 them when updating the template; the Copilot cloud agent ignores VS-Code-specific
 frontmatter properties, so extra fields break nothing there.
 
+## Model choice per workflow
+
+A rule of thumb our validation runs kept confirming: **reading scales down, judgment does
+not.** Workflows whose value is judgment — the `/sdd-setup` wizard, `/sdd-specify`
+interviews, `/sdd-plan` design work, and the scan's synthesis plus the
+`/sdd-architecture-update` gate — reward a strong reasoning model. Reading-heavy work — the
+scan's scouts — runs fine on cheap models. The model picker is the lever, per session; no
+configuration needed. Scan-specific pattern: run the scan on a cheap session model, and if
+the navigation self-test or your own spot checks complain about the distilled result,
+switch the picker to a stronger model and say **"distill what we have"** — Phase C re-runs
+from the kept reports at a fraction of the scan's cost.
+
 ## Shared vs. local Claude settings
 
 | File | Scope | Committed |
