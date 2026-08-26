@@ -6,6 +6,12 @@ The [README](https://github.com/GregorBiswanger/featherspec) gets you running in
 This wiki holds everything else: the reference material, the reasoning behind the design, and
 the details you only need once you are actually using it.
 
+> **Already running an older FeatherSpec?** Since v1.2.0 the template is versioned and every
+> existing project — however customized — can update safely. Copying two files in is the whole
+> install: [Updating & Versioning → Installing the
+> updater](Updating-and-Versioning#installing-the-updater-into-an-existing-project). Cutting a
+> template release with an AI agent: hand it [Releasing](Releasing).
+
 ## Start here
 
 | Page | What's in it |
