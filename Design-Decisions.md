@@ -85,21 +85,49 @@ snapshot. It ends by running `/sdd-architecture-update` with its distilled findi
 observed state, so the snapshot still has exactly one write path and one confirmation gate — a
 deep scan changes how much the delta report knows, not who holds the pen.
 
-## One volatile folder
+## Volatile working folders
 
-`.sdd-scan/` is the only folder in the template whose contents are disposable by design:
-inventory, worklist and scout reports — the scan's working state, not its product. It is
-gitignored because analysis scratch is machine-local, can get large, and must never look like
-curated documentation. Everything worth keeping is distilled onward into the snapshot, the
-`.architecture/` maps and the Memory Bank before the scan offers to delete the folder. The
-worklist is also what makes the scan resumable across sessions; committing it for a shared
-scan is the documented team-resume option in [Configuration](Configuration#sdd-scan).
+`.sdd-scan/` and `.sdd-update/` are the only folders in the template whose contents are
+disposable by design — the scan's inventory, worklist and scout reports, the updater's fetched
+release trees: working state, not product. They are gitignored because working scratch is
+machine-local, can get large, and must never look like curated documentation. Everything worth
+keeping is distilled onward into the snapshot, the `.architecture/` maps and the Memory Bank
+before the scan offers to delete the folder. The worklist is also what makes the scan resumable
+across sessions; committing it for a shared scan is the documented team-resume option in
+[Configuration](Configuration#sdd-scan).
+
+## One version, one line
+
+v1.2.0 made the template versioned and derived projects updatable — the mechanism lives in
+[Updating & Versioning](Updating-and-Versioning), the release ritual in [Releasing](Releasing).
+Four decisions shape it:
+
+- **Releases are annotated git tags surfaced as GitHub Releases, and the number is a migration
+  signal.** Template-semver: MAJOR means a derived project faces a real migration step, MINOR is
+  additive and merges in around customizations, PATCH is wording. That is why the brownfield
+  deep scan shipped as 1.1.0, not 2.0.0 — it is purely additive, and a MAJOR spent on an
+  additive release teaches users that major bumps are safe to take blindly, which destroys the
+  signal before the first real breaking restructure needs it.
+- **The version stamp is one line in `AGENTS.md`'s managed block.** No manifest, no registry, no
+  new state store — `AGENTS.md` is already the only place mutable state lives, so
+  `FeatherSpecVersion:` sits beside `DocLanguage`. One line in the file every adoption keeps
+  survives every adoption mode, including a project whose `.git` was deleted at adoption.
+- **The updater compares fetched release trees, not maintained metadata.** Classification comes
+  from canonically hashing three real states of every file — the version you started from, the
+  target, your copy — so an authoring mistake can never misclassify a user's file: a maintained
+  list of "what we ship" could drift, a fetched tree cannot. The model merges only true
+  conflicts, and every merge is previewed and confirmed before it is written.
+- **The updater is an agent-executed command, not a CLI.** A CLI would be a second
+  implementation of the workflow to keep in sync; a command is one body both tools run. The
+  constitution's *ask first* tier already gates its network fetches and git writes, the version
+  stamp moves last so an interrupted run never claims to be finished, and it resumes from its
+  files in `.sdd-update/` — the same pattern `.sdd-scan/`'s worklist established.
 
 ## No skills on purpose
 
 A skill **advertises itself**: both tools read every skill's `name` and `description` up front so
 the model can decide to load it. Claude Code drops that advertising when a skill sets
-`disable-model-invocation: true`, but VS Code does not document the same guarantee — so nine
+`disable-model-invocation: true`, but VS Code does not document the same guarantee — so eleven
 workflow descriptions could sit in the system prompt of *every single request*.
 
 Workflows here are **commands**, which no model is offered:

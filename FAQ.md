@@ -16,7 +16,7 @@ deliberate: see [Design Decisions](Design-Decisions#deliberate-constraints-in-th
 ### Why are there no skills?
 
 Both tools read every skill's `name` and `description` up front so the model can decide to load
-it — which means nine workflow descriptions in the system prompt of every request. These
+it — which means eleven workflow descriptions in the system prompt of every request. These
 workflows have side effects and should run only when you type them, so they are *commands*
 instead. Full reasoning: [Design Decisions](Design-Decisions#no-skills-on-purpose).
 
@@ -84,6 +84,25 @@ because they are referenced from commits and reports.
 
 Yes — two Markdown files, no registration. See
 [Extending FeatherSpec](Extending-FeatherSpec#add-a-command).
+
+### How do I update to a new FeatherSpec version?
+
+Run `/sdd-featherspec-update` (optionally naming a target version; the default is the latest
+release). It compares three real states of every file — the template version you started from,
+the target, and your copy — and whatever that comparison cannot prove is asked, never assumed;
+your Memory Bank, specs and customizations are provably untouched, with a backup branch as
+rollback. The full walkthrough is in [Updating & Versioning](Updating-and-Versioning).
+
+### How do I know which FeatherSpec version I'm on?
+
+Run `/sdd-featherspec-update check` — it never writes. Projects adopted from 1.2.0 onward carry
+a `FeatherSpecVersion:` stamp in `AGENTS.md`'s managed settings block; older projects have no
+stamp, so `check` *estimates* the version from feature probes and says so.
+
+### Does versioning break the no-install claim?
+
+No. FeatherSpec is still Markdown only — releases are annotated git tags, the updater is a
+command like any other, and the only version metadata is one line in `AGENTS.md`.
 
 ### Why is Claude Code's auto memory disabled?
 

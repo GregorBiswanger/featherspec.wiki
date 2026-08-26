@@ -247,5 +247,5 @@ The lifecycle policy — folder meanings, status vocabularies, the move procedur
 `.claude/rules/specs.md` and `.claude/rules/plans.md`, which load when a matching file is read.
 `.specs/README.md` is orientation and links, not a restatement.
 
-See [Design Decisions](Design-Decisions#the-three-documented-exceptions) for why `/sdd-specify`,
+See [Design Decisions](Design-Decisions#the-documented-exceptions) for why `/sdd-specify`,
 `/sdd-plan` and `/sdd-lifecycle` each restate a small set of essentials inline.

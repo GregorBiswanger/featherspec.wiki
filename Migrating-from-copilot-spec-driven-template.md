@@ -62,6 +62,11 @@ how to move.
 Existing specs need no rewriting — they are Markdown, and FeatherSpec reads them as they are.
 They simply gain a plan file the next time you run `/sdd-plan`.
 
+This migration is a one-time crossing. Once your project is on FeatherSpec, staying current
+with new template releases is handled by `/sdd-featherspec-update` — see
+[Updating & Versioning](Updating-and-Versioning). The manual steps on this page exist only
+for coming over from the predecessor template.
+
 ## Do I have to switch tools?
 
 No. FeatherSpec works in Copilot exactly as the predecessor did — the Claude Code support is

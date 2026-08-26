@@ -1,6 +1,6 @@
 # Commands
 
-Both tools expose the same ten `/sdd-*` commands, because both execute the same body file
+Both tools expose the same eleven `/sdd-*` commands, because both execute the same body file
 under `.claude/commands/`. Claude Code runs those files directly; GitHub Copilot reaches them
 through a one-line loader in `.github/prompts/`.
 
@@ -16,6 +16,7 @@ through a one-line loader in `.github/prompts/`.
 | [`/sdd-architecture-scan`](#sdd-architecture-scan) | Deep, resumable analysis of an existing codebase → fingerprint (first run and refresh) |
 | [`/sdd-lifecycle`](#sdd-lifecycle) | Spec status and moves between `backlog/`, `active/`, `done/` |
 | [`/sdd-style-update`](#sdd-style-update) | Capture coding style preferences into `AGENTS.md` |
+| [`/sdd-featherspec-update`](#sdd-featherspec-update) | Template version check + safe update from a newer release (customizations preserved) |
 
 **Recommended flow:** `/sdd-specify` → `/sdd-clarify` → `/sdd-plan` → **read the plan** →
 implement → `/sdd-compile` → `/sdd-lifecycle`. Run `/sdd-architecture-update` whenever the
@@ -455,3 +456,23 @@ You rarely need to run this explicitly: the constitution already instructs the a
 capture any style preference you state in passing — *"no comments"*, *"rewrite this without
 LINQ"*, *"use expression-bodied members"* — and append it here on its own. Use the command when
 you want to state several at once, or reorganise what is already there.
+
+---
+
+## `/sdd-featherspec-update`
+
+**Argument hint:** `[check | target version]` *(optional — default: latest)*
+
+Checks the installed FeatherSpec version and updates the template wiring safely from a newer
+release. `check` reports the version only and writes nothing; a version like `1.3.0` targets
+that release; nothing means the latest release.
+
+**The safety model in short.** It fetches your base version and the target as real trees into
+`.sdd-update/` and classifies every file by a three-way comparison — base, target, yours —
+then previews everything before anything is written. Conflicts are asked, never assumed
+(keep mine · take template · merge · review manually · rename mine), a backup branch
+`featherspec-backup/pre-<target>` is your rollback, and the version stamp moves **last**, so
+an interrupted run resumes cleanly from its files.
+
+After an update that added prompt files, **VS Code needs a full restart** to discover them
+(Claude Code does not). Full walkthrough: [Updating & Versioning](Updating-and-Versioning).

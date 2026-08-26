@@ -9,6 +9,7 @@
 - [Adopting an Existing Codebase](Adopting-an-Existing-Codebase)
 - [Hands-On Walkthrough](Hands-On-Walkthrough)
 - [Commands](Commands)
+- [Updating & Versioning](Updating-and-Versioning)
 
 **Reference**
 
@@ -25,6 +26,7 @@
 - [Specify Method](Specify-Method)
 - [Committing to One Tool](Committing-to-One-Tool)
 - [Migrating from the predecessor](Migrating-from-copilot-spec-driven-template)
+- [Releasing](Releasing)
 
 **Help**
 

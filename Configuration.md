@@ -19,6 +19,18 @@ its very first question; you can also edit the line directly.
 
 Every command writes its output in `DocLanguage`, including the interviews and reports.
 
+## `FeatherSpecVersion`
+
+Also in `AGENTS.md`'s managed settings block:
+
+```yaml
+FeatherSpecVersion: 1.2.0 # managed by /sdd-featherspec-update; do not edit by hand
+```
+
+`/sdd-featherspec-update` manages it and is the only thing that writes it. Projects adopted
+before 1.2.0 carry no stamp — the version is then estimated from feature probes. See
+[Updating & Versioning](Updating-and-Versioning).
+
 ## The `architecture:` snapshot
 
 Also in `AGENTS.md`, also only there:
@@ -74,7 +86,8 @@ budgets, split rule, name-trap rule), and Claude Code's own built-in Explore age
 Whatever you choose, quality is gated, not assumed: the navigation self-test (≥ 8/10) plus
 the surface-cue probe decide. A cheap model that passes has earned its place; one that fails
 has refuted the saving itself. If you do pin locally: model display names age — re-check
-them when updating the template; the Copilot cloud agent ignores VS-Code-specific
+them when updating the template (`/sdd-featherspec-update`'s final report reminds you about
+pinned models); the Copilot cloud agent ignores VS-Code-specific
 frontmatter properties, so extra fields break nothing there.
 
 ## Model choice per workflow

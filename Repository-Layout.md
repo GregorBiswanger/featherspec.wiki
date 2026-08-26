@@ -22,6 +22,8 @@ CLAUDE.md                          one line: @AGENTS.md
 .memory-bank/                      shared data: projectbrief, systemPatterns,
                                                 activeContext, techContext
 docs/history/                      how FeatherSpec itself was built — delete it in your project
+CHANGELOG.md                       release history — in your project a snapshot at adoption;
+                                   the living changelog is the template's Releases page
 README.md, LICENSE, .gitignore
 ```
 
@@ -37,6 +39,8 @@ The single, tool-neutral source of truth. Copilot reads it natively; Claude Code
 the `@AGENTS.md` import in `CLAUDE.md`. It holds:
 
 - **`DocLanguage`** — the language of your project documentation
+- **`FeatherSpecVersion`** — the template version stamp, managed by `/sdd-featherspec-update`
+  (see [Updating & Versioning](Updating-and-Versioning))
 - **the `architecture:` snapshot** — style, entrypoints, modules, shared components, boundaries
 - **Style & Output Preferences** — a living record of your stated coding preferences
 - the non-negotiables, the spec and plan lifecycle policy, and the Memory Bank file set
@@ -74,7 +78,7 @@ files, and link back to `AGENTS.md` for the policy.
 
 ## `.claude/commands/` — the workflow bodies
 
-Nine files, one per command. Claude Code exposes each as `/<filename-without-extension>`. Each
+Eleven files, one per command. Claude Code exposes each as `/<filename-without-extension>`. Each
 body carries frontmatter:
 
 ```markdown

@@ -9,6 +9,7 @@ the conversion is mechanical.
 | From | To | Transformation |
 | --- | --- | --- |
 | `.claude/commands/<n>.md` | `.github/prompts/<n>.prompt.md` | move the body into the existing loader file (replacing the pointer line), keep `name`/`description`/`argument-hint`, drop `disable-model-invocation` |
+| `.claude/commands/sdd-featherspec-update.md` | `.github/prompts/sdd-featherspec-update.prompt.md` | same as the row above; updates then run in advisory mode (see below) |
 | `.claude/rules/<n>.md` | `.github/instructions/<n>.instructions.md` | rename, and change frontmatter `paths: [a, b]` to `applyTo: 'a,b'` |
 | `AGENTS.md` | `.github/copilot-instructions.md` | move, or keep `AGENTS.md` — both are native |
 | `CLAUDE.md` | — | delete |
@@ -23,9 +24,19 @@ the conversion is mechanical.
 | From | To |
 | --- | --- |
 | `.github/prompts/*.prompt.md` | delete — the loaders exist only for Copilot |
+| `.github/prompts/sdd-featherspec-update.prompt.md` | delete with the other loaders — the updater never resurrects it |
 | `.github/agents/SpecDrivenAgent.agent.md` | delete, or port to `.claude/agents/` accepting the changed semantics (isolated subagent, not a persona) |
 | `.vscode/settings.json` | delete |
 | everything else | unchanged |
+
+## What this means for updates
+
+Deleting one half is fully supported: `/sdd-featherspec-update` detects which tool halves
+exist and never resurrects the deleted one. The full Copilot eject — bodies merged into
+`.github/prompts/*.prompt.md` — drops the file identity the updater compares against, so
+updates then run in *advisory mode*: the new version is staged and you are guided file by
+file instead of written to automatically. Details in
+[Updating & Versioning](Updating-and-Versioning).
 
 ## Before you eject
 

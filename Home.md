@@ -13,6 +13,7 @@ the details you only need once you are actually using it.
 | [Getting Started](Getting-Started) | Install, open in either tool, verify what actually loaded |
 | [Hands-On Walkthrough](Hands-On-Walkthrough) | A full SDD cycle in ~45 minutes, PO and Dev in pairs |
 | [Commands](Commands) | Every `/sdd-*` command in detail |
+| [Updating & Versioning](Updating-and-Versioning) | Check your version, update safely, what never gets touched |
 
 ## Reference
 
@@ -32,6 +33,7 @@ the details you only need once you are actually using it.
 | [Design Decisions](Design-Decisions) | Why commands and not skills, why one source of truth, the documented exceptions |
 | [Committing to One Tool](Committing-to-One-Tool) | Strip out the other tool later, mechanically |
 | [Migrating from copilot-spec-driven-template](Migrating-from-copilot-spec-driven-template) | What changed from the predecessor |
+| [Releasing](Releasing) | How a release is cut — give this page to your AI agent |
 
 ## Help
 

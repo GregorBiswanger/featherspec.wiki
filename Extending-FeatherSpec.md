@@ -1,7 +1,8 @@
 # Extending FeatherSpec
 
 Adding to FeatherSpec means adding Markdown files. There is no registry, no manifest and no
-build step.
+build step — the only mutable fact is a single `FeatherSpecVersion:` line in `AGENTS.md`'s
+managed settings block (see [Updating & Versioning](Updating-and-Versioning)).
 
 ## Add a command
 
@@ -50,6 +51,12 @@ never holds a rule of its own.
 
 Invoked as `/sdd-mytask` in both tools. Claude Code picks up new command files without a
 restart; VS Code may need a full restart, not just a window reload.
+
+One naming caveat: the template's shipped `sdd-*` filenames are reserved.
+`/sdd-featherspec-update` never touches files it does not ship, so your own commands are
+invisible to it — but if a future release ships a command with your chosen name, the update
+surfaces a conflict with a *rename mine* option (renames body, loader and table row
+together). A project-specific prefix sidesteps the collision entirely.
 
 ### Rules for writing a body
 

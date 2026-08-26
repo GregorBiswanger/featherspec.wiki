@@ -42,7 +42,7 @@ Rules are **path-scoped and load on read**. Two things to check:
    and it is why `/sdd-specify`, `/sdd-plan`, `/sdd-setup` and `/sdd-lifecycle` restate or
    explicitly read their essentials
    inline, since they *create* the files their rules describe. See
-   [Design Decisions](Design-Decisions#the-three-documented-exceptions).
+   [Design Decisions](Design-Decisions#the-documented-exceptions).
 2. **In VS Code:** confirm nothing set `.claude/rules` to `false` in
    `chat.instructionsFilesLocations`. The two official VS Code pages disagree on whether
    `.claude/rules` is a default location, which is exactly why the shipped
@@ -108,6 +108,28 @@ presenting a guess as fact.
 
 In Claude Code, `WebSearch` is US-only; `WebFetch` works more broadly. In VS Code, use agent mode
 so the `web` tool and `#fetch` are available.
+
+## `/sdd-featherspec-update` does not appear after copying it in
+
+**VS Code needs a full restart** — not a window reload — to discover new prompt files; the
+loader is invisible until then. Claude Code picks the body up without a restart. See
+[Updating & Versioning](Updating-and-Versioning#installing-the-updater-into-an-existing-project)
+for which files to copy.
+
+## An update was interrupted
+
+Run `/sdd-featherspec-update` again — it resumes from the files in `.sdd-update/`; the files
+decide where it continues, not the conversation. The version stamp moves only after a
+successful run, so an interruption never leaves you half-stamped. To restore the old state
+instead, use the rollback branch `featherspec-backup/pre-<version>` (or the folder backup the
+run announced).
+
+## The updater says my file conflicts, but I never touched it
+
+Line endings and trailing whitespace are **not** the cause — files are hashed canonically, so
+those never count as your edits. The usual real cause is a project adopted from an unreleased
+mid-cycle state of the template rather than a release tag, so no tag matches your base. The
+updater detects this and offers a re-baseline.
 
 ## Still stuck?
 

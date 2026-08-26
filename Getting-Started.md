@@ -20,8 +20,9 @@ git clone https://github.com/GregorBiswanger/featherspec.git my-project
 cd my-project
 ```
 
-You now have this repository's full commit history and a remote pointing back here. Keep both if
-you want to pull template updates later. For a project of your own, drop them and start clean:
+You now have this repository's full commit history and a remote pointing back here. Neither is
+needed for updates — those come through [`/sdd-featherspec-update`](Updating-and-Versioning),
+which fetches release trees itself. For a project of your own, drop them and start clean:
 
 ```bash
 rm -rf .git
@@ -44,7 +45,8 @@ git init
 
 **Adding it to an existing project?** Copy `AGENTS.md`, `CLAUDE.md`, `.claude/`, `.github/prompts/`,
 `.github/agents/`, `.vscode/settings.json`, `.specs/` and `.memory-bank/` into your repository,
-plus the template's `.gitignore` entries (the local-settings block and `.sdd-scan/`). If you
+plus the template's `.gitignore` entries (the local-settings block, `.sdd-scan/` and
+`.sdd-update/`). If you
 already have an `AGENTS.md`, merge FeatherSpec's sections into yours rather than replacing
 it — it is the single source of truth for both tools. The full brownfield path — including the
 deep architecture scan, up to enterprise-size repositories — lives in
@@ -59,7 +61,7 @@ claude
 
 - `CLAUDE.md` is one line — `@AGENTS.md` — so the constitution loads at session start, every
   session.
-- Type `/` and the ten `sdd-` commands appear. Claude Code discovers new files in
+- Type `/` and the eleven `sdd-` commands appear. Claude Code discovers new files in
   `.claude/commands/` without a restart.
 - Nothing else is needed. `.claude/settings.json` ships with the template and is
   version-controlled.
@@ -75,7 +77,7 @@ claude
 4. Optionally pick the **SpecDrivenAgent** persona from the agent dropdown
    (`.github/agents/SpecDrivenAgent.agent.md`).
 5. Type `/` and confirm you see `sdd-setup`, `sdd-specify`, `sdd-clarify`, `sdd-plan`,
-   `sdd-compile`, `sdd-lifecycle`, and the rest.
+   `sdd-compile`, `sdd-lifecycle`, `sdd-featherspec-update`, and the rest.
 
 Missing? **Restart VS Code completely** — not just a window reload. If they are still missing,
 see [Troubleshooting](Troubleshooting).
