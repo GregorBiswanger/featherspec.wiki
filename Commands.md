@@ -7,20 +7,22 @@ through a one-line loader in `.github/prompts/`.
 | Command | Purpose |
 | --- | --- |
 | [`/sdd-overview`](#sdd-overview) | Workflow overview, current spec status, command list |
-| [`/sdd-setup`](#sdd-setup) | Onboarding wizard: `DocLanguage`, Memory Bank, first architecture snapshot |
+| [`/sdd-setup`](#sdd-setup) | Onboarding wizard: `DocLanguage`, Memory Bank, architecture snapshot, working agreements (quality gate, TDD working mode) |
 | [`/sdd-specify`](#sdd-specify) | Adaptive product-owner interview → lean spec with testable acceptance criteria |
-| [`/sdd-clarify`](#sdd-clarify) | Adversarial pass over a spec: contradictions, ambiguity, untestable criteria, missing failure modes |
+| [`/sdd-clarify`](#sdd-clarify) | Adversarial pass over a spec: contradictions, ambiguity, untestable criteria, implementation posing as intent, missing failure modes |
 | [`/sdd-plan`](#sdd-plan) | Spec → persisted baby-step plan file (research, resume, impact analysis) |
 | [`/sdd-compile`](#sdd-compile) | Readiness check: verdict, evidence per acceptance criterion, tests, docs sync |
 | [`/sdd-architecture-update`](#sdd-architecture-update) | Detect drift, update snapshot + Memory Bank (confirmation gate) |
 | [`/sdd-architecture-scan`](#sdd-architecture-scan) | Deep, resumable analysis of an existing codebase → fingerprint (first run and refresh) |
-| [`/sdd-lifecycle`](#sdd-lifecycle) | Spec status and moves between `backlog/`, `active/`, `done/` |
+| [`/sdd-lifecycle`](#sdd-lifecycle) | Spec status, moves between `backlog/`, `active/`, `done/`, plan archiving at completion |
 | [`/sdd-style-update`](#sdd-style-update) | Capture coding style preferences into `AGENTS.md` |
 | [`/sdd-featherspec-update`](#sdd-featherspec-update) | Template version check + safe update from a newer release (customizations preserved) |
 | [`/sdd-clean`](#sdd-clean) | Context cleanup: dedupe and compact the persistent markdown safely, with a token report |
 
 **Recommended flow:** `/sdd-specify` → `/sdd-clarify` → `/sdd-plan` → **read the plan** →
-implement → `/sdd-compile` → `/sdd-lifecycle`. Run `/sdd-architecture-update` whenever the
+`/sdd-lifecycle` (backlog → active) → implement → `/sdd-compile` → `/sdd-lifecycle`
+(active → done). The backlog → active move also rides on an explicit start signal — see
+[`/sdd-plan`](#sdd-plan). Run `/sdd-architecture-update` whenever the
 structure changes. On a brownfield repository, run `/sdd-architecture-scan` before the first
 spec — see [Adopting an Existing Codebase](Adopting-an-Existing-Codebase).
 
@@ -82,6 +84,13 @@ current state:
 - which specs sit in `.specs/backlog/`, `.specs/active/` and `.specs/done/`
 - whether the working tree is clean (`git status --short`)
 
+While listing the specs it **warns** about the debris a lifecycle move can leave behind: the
+same filename in more than one lifecycle folder; a `.plan.md` in `backlog/` or `active/` with
+no same-name spec beside it, or whose stem already has a dated twin in `.specs/plan-archive/`
+— a moved file resurrected by a later editor save; and a non-`Baseline` `done/` spec whose
+`**Plan:**` line names no plan. Detection only — the fix belongs to `/sdd-lifecycle`, and that
+is exactly why the lifecycle hand-off tells you to run this command once after a move.
+
 If `DocLanguage` is still the default and the Memory Bank looks unseeded, it suggests
 `/sdd-setup`. It then prints the operating protocol and the command list.
 
@@ -93,44 +102,73 @@ Run it at the start of a session, or whenever you have lost the thread.
 
 **Argument hint:** `[docLanguage] [projectName] [stack]` — or just answer the wizard
 
-One-time onboarding. On first invocation it gives a short introduction to Spec-Driven
-Development, then runs the wizard.
+One-time onboarding. It opens under a 🪶 **FeatherSpec** banner with at most two English
+sentences, then asks the language question — nothing else comes first, because everything
+after it should already be in your language.
 
 **Step 0 is always the same question:** *"In which language should the project documentation
 Markdown files be written?"* If you do not answer, it infers the language from the conversation.
-The answer is written to `DocLanguage` in `AGENTS.md` — the only place it lives.
+The answer is written to `DocLanguage` in `AGENTS.md` — the only place it lives. Only **after**
+the choice comes the orientation — what SDD is, the operating protocol, the command table —
+entirely in `DocLanguage`, so nobody gets an English lecture in a German project. A re-run
+confirms the stored language in one line instead of re-asking: a re-run tunes, it does not
+re-onboard.
 
 **Step 1 asks what kind of repository this is.** It counts the source files outside the
 template's own folders, states its guess, then asks: *"Is this a new project, or existing
 software we are adopting?"* New project → the wizard below runs unchanged. Existing software →
-it collects only the answers a human must give (project name, users, coding preferences) and
-runs `/sdd-architecture-scan`, which answers the rest from the code — see
+it collects only the answers a human must give (project name, users, TDD working mode, coding
+preferences) and runs `/sdd-architecture-scan`, which answers the rest from the code — see
 [Adopting an Existing Codebase](Adopting-an-Existing-Codebase).
 
 **Then it reads your repository before asking anything else** — manifests and lock files for the
 stack, the tree's top two levels for entrypoints and modules, CI config and test scripts for
-quality gates. Three of the seven wizard steps are things a repository states about itself, so
+quality gates. Three of the eight wizard steps are things a repository states about itself, so
 it pre-fills them and presents them for correction in one turn rather than asking you to
 hand-type what `package.json` already says. Whatever you misremember would otherwise become the
 seeded `techContext.md` that every later command trusts.
 
+**How it asks:** every pre-fill names its source — "from `package.json`", "template default in
+`AGENTS.md`" — never a vague "from your notes"; everything derivable arrives bundled into one
+correct-anything confirmation, and only the genuinely open steps are asked, one per message.
+Questions use the environment's structured question UI where one exists, plain markdown
+otherwise — never a code fence, which kills wrapping in chat clients.
+
 The wizard, in order: project name and one-liner · primary users · tech stack *(pre-filled)* ·
-architecture style · repo entrypoints *(pre-filled)* · quality gates *(pre-filled)* · coding
+architecture style · repo entrypoints *(pre-filled)* · quality gate · TDD working mode · coding
 preferences.
 
 Architecture style is asked even when it has a guess — it is the one item that needs
 interpretation rather than reading, so it says what it inferred and lets you correct it.
 
+**The quality gate and the TDD working mode are working agreements, and neither is ever
+answered by assumption** — skip them and each is asked again, individually, before anything is
+written. The quality gate is explained in plain language first (to keep AI-implemented code
+trustworthy, linter and unit tests run after every completed implementation step, and the code
+is fixed until both come back with zero warnings and zero errors), then proposed as **exact
+commands from the detected stack** — `npx eslint .` → `npx tsc --noEmit` → `npm test`, not
+"run your linter". It binds implementation steps only, never spec, plan or doc-only work. TDD
+arrives as a strict **default to accept or change, not a quiz**: for new behaviour the test
+comes first and fails through a `Not implemented` stub, so it fails for the right reason;
+after writing or changing a test the assistant stops and asks whether the expectations are
+right before implementing; a test that is green immediately because existing code already
+covers it is fine, with a cheap negative control where possible.
+
 **What it writes:**
 
 - `.memory-bank/projectbrief.md` — mission and success criteria
-- `.memory-bank/techContext.md` — stack, build/run/test
+- `.memory-bank/techContext.md` — stack, build/run/test, plus a *Quality gates* section with
+  the confirmed commands in order — `/sdd-plan` reads them from here
 - `.memory-bank/activeContext.md` — the compact dashboard structure (see [Memory Bank](Memory-Bank))
 - `.memory-bank/systemPatterns.md` — initial patterns and decisions
 - the `architecture:` snapshot in `AGENTS.md`, inferred from the real folder layout
-- *Style & Output Preferences* in `AGENTS.md`, from what you stated
+- *Style & Output Preferences* in `AGENTS.md`, from what you stated — plus two bullets from
+  the wizard: the quality-gate loop and the confirmed TDD working mode
 
-Anything it had to assume is written down and confirmed with you.
+Anything it had to assume is written down and confirmed with you. And if the repository has no
+commit yet, it proposes a **baseline commit** (behind the Ask-first gate): plan baselines,
+scope checks and safe lifecycle moves all anchor to one, and without it every later safety net
+runs blind.
 
 ---
 
@@ -145,6 +183,14 @@ engineer and architect, and asks only the questions your particular idea actuall
 
 - exactly **one question per message** — never a batch, never a checklist
 - always shows progress: `Question 3 of 9 — Data`
+- questions are plain markdown blockquotes, **never a code fence** (fences kill wrapping in
+  chat clients), and carry a sourced suggestion wherever the repo or Memory Bank offers one —
+  *(Suggestion from `projectbrief.md`: order data from the POS system — say "yes" or correct
+  me)* — so you can answer in one word
+- it **stays in the interviewee's world**: a product owner runs this command, so it asks
+  business questions only — never HTTP methods, status codes, payload shapes, field names or
+  storage; those land in *Technical notes* as assumptions and are decided in `/sdd-plan`. Only
+  when you speak technically yourself may the interview follow you there
 - never asks what the conversation, `.specs/` or the Memory Bank already answers
 - one short confirmation per answer, then the next question
 - thin answers are accepted; gaps become assumptions or open points, never invented facts
@@ -200,7 +246,7 @@ what it has. Full document structure: [Specs and Plans](Specs-and-Plans).
 **Argument hint:** `[path to spec]`
 
 The adversarial pass. It reads a finished spec **as a stranger would** — no conversation
-history, no benefit of the doubt — and returns four lists:
+history, no benefit of the doubt — and returns six lists:
 
 1. **Contradictions** — two statements that cannot both hold. It looks hardest between sections
    nobody reads together: a business rule against an acceptance criterion, an out-of-scope entry
@@ -209,8 +255,13 @@ history, no benefit of the doubt — and returns four lists:
    defined. *User*, *order*, *active*, *valid* and *sync* are the usual offenders.
 3. **Criteria nothing can decide** — for each `AC-`, the observation that would prove it false.
    If there isn't one, it says so.
-4. **Failure modes the spec never names** — missing, malformed or duplicated input; an
+4. **Implementation posing as intent** — a requirement that names a technology, storage or
+   framework where behaviour was meant; anything that stops being true if the stack is swapped.
+5. **Failure modes the spec never names** — missing, malformed or duplicated input; an
    unreachable dependency; two users at once; a half-succeeded operation.
+6. **Guesses dressed as decisions** — assumptions with an empty or circular "why we believe
+   it", assumptions that are really undecided requirements, out-of-scope entries missing their
+   "— because" reason.
 
 It **lists, it does not resolve.** That is the entire design. A model asked to resolve an
 ambiguity resolves it silently with whatever is statistically plausible — which is the failure
@@ -241,7 +292,7 @@ It picks one of three modes automatically:
 | --- | --- |
 | The spec has no plan file yet | **A — plan from scratch** |
 | A plan exists and work is unfinished | **B — resume** |
-| A plan exists but the spec changed | **C — re-plan the delta** |
+| The spec changed after its plan — beside it, or archived | **C — re-plan the delta** |
 
 **Mode A** reads the spec, `AGENTS.md` and the Memory Bank — including the **quality gates**
 `techContext.md` records (test, build, lint commands), which the plan names in its Approach
@@ -255,19 +306,25 @@ assumes behaviour the code does not have, or ignores a caller it would break, is
 it gets reported as one and the command switches to Mode C. Hardening a refuted spec into
 numbered steps is how a small misunderstanding becomes an expensive one.
 
-**Research is mandatory, not optional.** Whenever the spec involves a library, framework or API
-that cannot be verified from the repo, version-specific behaviour, a protocol or regulation, or
-a pattern where the model's knowledge may be stale, it uses its web search or fetch capability
-and records every source under `## Research` with a link and a retrieval date. No link, no
-claim. Where the tool supports subagents, each lookup is delegated to an isolated agent so
-only the distilled, source-backed finding enters the planning context. If no web access is
-available it says so plainly and marks the affected steps as assumptions.
+**Research prefers the web over recall.** A model's names, versions, defaults and idioms drift
+after training, so whenever a search or fetch tool exists, **using it is the preferred path**
+for every fact that cannot be verified from the repo — a library, framework or API,
+version-specific behaviour, a protocol or regulation, a pattern where its knowledge may be
+stale. It never quietly downgrades such a fact to an assumption just to skip the lookup.
+Lookups are network access, so the Ask-first gate applies: the lookups are named and one yes
+covers the whole research batch. Every source is recorded under `## Research` with a link and
+a retrieval date — no link, no claim. Where the tool supports subagents, each lookup is
+delegated to an isolated agent so only the distilled, source-backed finding enters the
+planning context. Only when no web tool exists at all — or you decline the batch — does it
+mark the affected steps as assumptions, and it hands you ready-made search queries so the
+knowledge can still be pulled in.
 
 **Baby steps** have a fixed shape: one concern each, small enough to read in one diff, ordered
 so the repo keeps working after every step, tied to the acceptance criteria they serve — and
 every one carries a `Verify:` line that is a **command whose output decides it**. Where no
 machine check exists, it reads `manual: <what a person looks at>` plus the reason. If a step has
-no verifiable outcome at all, it is too big and gets split.
+no verifiable outcome at all, it is too big and gets split. Rule of thumb for size: a step
+covers one or two acceptance criteria — one covering more than three is a split candidate.
 
 **Then you read it.** The command names the plan, its step count and its riskiest step, and asks
 which steps look wrong before anything is implemented. This is not politeness: under the leverage
@@ -275,6 +332,12 @@ ordering that governs agent work, bad research produces thousands of bad lines, 
 hundreds, and a bad line one. Two hundred lines of plan is the cheapest review you will do all
 cycle — and it is the one everybody skips. You are not hunting defects; you are agreeing on the
 *why* and the *ordering*.
+
+**Approving the plan approves the document, never the start of work.** Implementation begins
+only on your explicit start signal — *"implement"*, *"start T-001"* — and *"the plan looks
+good"* is not that signal. The start signal also covers a still-pending backlog → active move:
+the assistant performs it as part of starting, following `/sdd-lifecycle`'s procedure, and
+says so.
 
 **Mode B** reads the plan first, checks `Current step` and `Session handoff` against
 `git status --short` and the real code, and reports in three lines: what is done, what is next,
@@ -285,11 +348,14 @@ No recorded run, no tick.
 
 **Mode C** is the impact analysis. It reads the traceability table **in reverse**: for every
 changed acceptance criterion it lists the steps and the code paths already built from it, and
-reports that *before* editing anything. New steps are appended, existing IDs are never
-renumbered (they are references), obsolete steps are struck with a one-line reason rather than
-deleted. When the pair already sits in `done/`, the impact report comes first and the command
-then proposes the **reactivation move** via `/sdd-lifecycle` — pair back to `active/`, spec and
-plan `In Progress`; a new slice of work gets a successor spec instead.
+reports that *before* editing anything. Only a still-active plan is extended in place — steps
+appended, existing IDs never renumbered (they are references), obsolete steps struck with a
+one-line reason rather than deleted. When the spec already sits in `done/` — its plan archived
+under `.specs/plan-archive/`, or still beside it from a pre-1.5 layout — the impact report
+comes first and the command then proposes the **reactivation move** via `/sdd-lifecycle`: the
+spec alone returns to `active/` as `In Progress`, and Mode C writes a **fresh** plan beside
+it, linking the archived predecessor from its Research section. The archived plan stays frozen
+— read, never extended. A new slice of work gets a successor spec instead.
 
 ---
 
@@ -297,10 +363,12 @@ plan `In Progress`; a new slice of work gets a successor spec instead.
 
 **Argument hint:** `[path-to-spec.md] [runTests:true|false]`
 
-The readiness brief. It gathers `git status --short` and `git log --oneline -10`, reads the spec,
-its `.plan.md` sibling, `AGENTS.md` and `activeContext.md`, then reports:
+The readiness brief. It gathers `git status --short` and `git log --oneline -10`, reads the
+spec, its plan — the `.plan.md` sibling, or for a completed iteration the archive entry the
+spec's `**Plan:**` line names — `AGENTS.md` and `activeContext.md`, then reports:
 
-- **Verdict** — `READY` · `NOT READY` · `NOT READY — unverified`, followed by the blockers
+- **Verdict** — `READY` · `READY (manual items: n)` · `NOT READY` · `NOT READY — unverified`,
+  followed by the blockers. The manual-items form counts as `READY` for the lifecycle gate.
 - **Current goal** — from the spec
 - **Constraints** — from `AGENTS.md` and the spec
 - **Architecture snapshot highlights** — the relevant parts
@@ -310,14 +378,34 @@ its `.plan.md` sibling, `AGENTS.md` and `activeContext.md`, then reports:
   field is empty
 - **Do / Don't** — including your *Style & Output Preferences*
 - **Docs sync** — `activeContext.md`'s `Last updated` line against your newest commit; do spec
-  and plan statuses match what it just read
+  and plan statuses match what it just read; and are there stray copies in `.specs/` — a spec
+  in two lifecycle folders, a plan whose stem already has a dated twin in `plan-archive/` —
+  which are findings for `/sdd-lifecycle`, not verdict material
 - **Next 3 steps** — concrete and actionable
 
-**Evidence has a definition, and it is narrow.** A test name plus its pass/fail output, a
-command plus its output, or a `file:line`. A step ID is not evidence. A sentence describing the
-implementation is not evidence — it is a restatement of the code by the thing that wrote the
-code. A criterion with no machine artifact behind it is `pending`, and if a human checked it,
-that is recorded as `pending (manual check by …)`.
+**It certifies the state before the `done/` move.** The expected state is the spec
+`In Progress` in `active/` with its plan `Done` beside it — that is correct, never a finding,
+and the move *follows* a `READY` verdict rather than preceding it (`/sdd-lifecycle` demands
+this brief first). A spec already in `done/` makes the run a post-hoc audit, and the brief
+says so.
+
+**Blockers are exactly four classes:** a criterion without evidence · a failing or unrun gate ·
+a hole in the plan or its traceability · a working document that contradicts the code or a
+constitution invariant — a non-`Baseline` `done/` spec without a plan link, a line announcing
+a plan deletion. Nothing else blocks. Historical process deviations, wording drift in Memory
+Bank prose and pending user acceptance are findings listed after the verdict, never verdict
+material — acceptance is what `READY` *enables*, not its precondition. And a re-run on an
+unchanged repository returns the same verdict with the same blockers; new nitpicks on
+unchanged state are drift, not diligence.
+
+**Evidence has a definition, and it is narrow.** A test name plus its pass/fail output, or a
+command plus its output; a `file:line` is supporting context only — existing code proves
+nothing about behaviour. A step ID is not evidence. A sentence describing the implementation
+is not evidence — it is a restatement of the code by the thing that wrote the code. A
+criterion with no machine artifact behind it is `pending`, with one exception: a check the
+plan itself declared as `manual:` counts once recorded as `manual: <who> checked <what>,
+<date>` — that is what fills the `(manual items: n)` verdict form. An undeclared hand-check
+stays `pending`.
 
 **The suite runs unless you decline**, and the verdict is `NOT READY — unverified` whenever it
 did not, however good the criteria look. It also **re-derives from the repository** rather than
@@ -414,32 +502,70 @@ Full walkthrough with a transcript: [Adopting an Existing Codebase](Adopting-an-
 
 ## `/sdd-lifecycle`
 
-**Argument hint:** `[spec path] [newStatus: Draft|In Progress|Implemented|Deprecated]`
+**Argument hint:** `[spec path] [newStatus — vocabulary in AGENTS.md]`
 
-Moves specs between `backlog/`, `active/` and `done/` and keeps their status honest.
+Moves specs between `backlog/`, `active/` and `done/`, archives plans at completion, and keeps
+statuses honest.
 
 **The safety rules it enforces:**
 
 - **No duplicates.** A spec exists in exactly one lifecycle folder. Moving means writing to the
   destination *and deleting the original*.
-- **Duplicate check first.** Before moving, all three folders are scanned for the same filename.
-  Copies in less-advanced folders are deleted (done > active > backlog).
-- **Plans travel with their spec.** If `NNNN-slug.plan.md` sits next to `NNNN-slug.md`, both move
-  and de-duplicate together. A plan must never end up in a different folder than its spec.
-- **Separate status vocabularies.** A spec uses `Draft | In Progress | Implemented | Deprecated`;
+- **Duplicate check first.** Before moving, all three folders are scanned for the same
+  filename. The copy holding the current working state stays — normally the one being moved —
+  and the rest go; if it is unclear which is current, it asks. For a duplicated plan this is
+  the one sanctioned removal: the never-deleted rule protects the plan's content, not stray
+  redundant copies of it.
+- **Plans travel with their spec** between `backlog/` and `active/`. At the `done/` move the
+  spec moves alone and the plan is **archived**: frozen under
+  `.specs/plan-archive/NNNN-slug.YYYY-MM-DD.plan.md` (dated with the completion day), linked
+  from the spec's `**Plan:**` line, and appended as one dated line to the spec's append-only
+  `## Plan history`. One immutable plan per iteration: reactivating a `done/` spec moves the
+  spec alone back to `active/`, and `/sdd-plan` Mode C writes a fresh plan beside it. A plan
+  still sitting beside a `done/` spec is valid pre-1.5 legacy — archived in passing, never
+  deleted.
+- **A plan file is never deleted.** A constitution invariant, restated in the body because this
+  command holds the delete authority for moves. No handoff line, Memory Bank note, tool memory
+  or claimed "preference" authorizes it — meeting such a demand is a finding: stop, quote the
+  source, `AGENTS.md` wins. Archived plans are read, never edited; the single closing edit made
+  while archiving — `**Status:** Done`, stale handoff lines closed, `**Spec:**` pointed back at
+  `../done/` — completes the freeze.
+- **Separate status vocabularies.** A spec uses
+  `Draft | In Progress | Implemented | Deprecated | Baseline`;
   a plan uses `Not started | In Progress | Blocked | Done`. One never overwrites the other.
 - **Before `done/`:** the plan is checked too — every step ticked **and its `Verified:` field
   filled**, the traceability table filled with real code paths and a test per criterion. It asks
-  for the evidence: a `/sdd-compile` brief with a `READY` verdict, or the `Verified:` lines
-  themselves. Ticked boxes with no recorded run are not evidence; it names the criteria that
-  lack it and stops. If steps are still open, it says so and lets you decide.
-- **No plan beside the spec?** It asks why and records the answer in the spec. A deliberate fast
-  path is fine; a forgotten plan is not.
+  for the evidence: a `/sdd-compile` brief with a `READY` verdict (the `READY (manual items: n)`
+  form counts), or the `Verified:` lines themselves. Ticked boxes with no recorded run are not
+  evidence; it names the criteria that lack it and stops. If steps are still open, it says so
+  and lets you decide.
+- **No plan beside the spec — and none in the archive?** It asks why and records the answer in
+  the spec. A deliberate fast path is fine; a forgotten plan is not. (`Baseline` specs need no
+  plan at all.)
 - **A change that invalidates an `Implemented` spec** sets that spec to `Deprecated` and names
   its successor. A `done/` folder that contradicts the repository is worse than an empty one.
+  The archived plan stays frozen; the abandonment note lands as a dated line in the spec's
+  `## Plan history`.
+
+**Moves go move-first, edit-second.** An edit made before the move leaves a dirty editor
+buffer at the source path, and its next "save all" resurrects the file there — the repeatedly
+observed duplicate mechanism. So `git mv` first, one command per file, so the move is staged
+atomically; every metadata edit afterwards, at the destination path. No git repository, or the
+files untracked because no commit exists yet? It moves on the file system, says so, and
+proposes the missing baseline commit — without one, plan baselines, scope checks and this
+command's own final check all run blind.
+
+**The final check is the very last action of the run.** After every edit and save it lists the
+source folders on the file system and verifies the moved files are gone; where a HEAD exists,
+`git status --short` must additionally match the expected renames and edits. Anything else —
+especially a moved file back at its source path — stops the run. And the hand-off always
+warns: a still-open editor tab or a pending edit-review buffer of a moved file recreates it at
+the old path on the next "save all" — close or accept those now, and run `/sdd-overview` once
+afterwards; its duplicate warning is the re-check this command cannot perform after it ends.
 
 It always updates `.memory-bank/activeContext.md` when a spec becomes active or is completed:
-`## Active Spec` is set or cleared, `Current phase` and `## Next` are refreshed.
+`## Active Spec` is set or cleared, `Current phase` and `## Next` are refreshed — and on the
+`done/` move it resets to the skeleton, with one completion line linking spec and archived plan.
 
 These rules are deliberately restated inside the command body — see
 [Design Decisions](Design-Decisions#the-documented-exceptions).
@@ -496,10 +622,16 @@ as much as necessary* — and it is the only place cleanup happens; other comman
 recommend it, never perform it as a side effect.
 
 **What it checks, per file and in order:** misplaced content (moved to its declared home,
-not deleted) · duplicated knowledge (one canonical home) · stale claims (spot-checked
-against the repository — git history is the archive) · inventories rediscoverable from the
-code in seconds · finished episodes lingering in `activeContext.md` · verbosity that adds no
-meaning · the file's own size budget. It judges semantic usefulness, not raw size.
+not deleted) · duplicated knowledge (one canonical home) · stale claims — every named path,
+script or command is verified with a cheap check (path exists, script is in the manifest),
+and the spot-checked items are **listed in the cleanup plan**, because "nothing to verify" is
+itself a claim that needs a list behind it; git history is the archive · inventories
+rediscoverable from the code in seconds · finished episodes lingering in `activeContext.md` ·
+verbosity that adds no meaning · the file's own size budget · text that contradicts a
+constitution invariant — a plan file described as deleted, a "preference" that is not a
+bullet in `AGENTS.md` — which is a finding, never a fact to preserve: corrected inside this
+command's write scope, reported with the quote outside it. It judges semantic usefulness,
+not raw size.
 
 **What it never does:** remove architectural decisions, constraints, business rules,
 security requirements, conventions or non-obvious knowledge just to save tokens — unsure

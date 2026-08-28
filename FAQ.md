@@ -80,6 +80,15 @@ traceability table in reverse, and reports which steps and which files the chang
 *before* editing anything. New steps get appended; existing step IDs are never renumbered,
 because they are referenced from commits and reports.
 
+### Where did my plan go when the spec moved to `done/`?
+
+Into `.specs/plan-archive/`, frozen and stamped with its completion date —
+`0007-user-login.2026-08-27.plan.md`. The spec in `done/` links it (`**Plan:**` line plus a
+`## Plan history` list), so nothing is lost — and nothing is deleted: *a plan file is never
+deleted* is a constitution invariant, not a housekeeping preference. Reactivating a done spec
+moves the spec alone; `/sdd-plan` then writes a fresh plan — one frozen plan per iteration. A
+plan still sitting beside a `done/` spec is pre-1.5 legacy and gets archived in passing.
+
 ### Can I add my own commands?
 
 Yes — two Markdown files, no registration. See

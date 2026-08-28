@@ -10,7 +10,7 @@ single files that both tools read. Only genuinely tool-specific things stay sepa
 | --- | --- | --- | --- |
 | `AGENTS.md` (constitution) | via `@AGENTS.md` import in `CLAUDE.md` | native, [`chat.useAgentsMdFile`][settings reference] (default on) | the single source of truth for both |
 | `CLAUDE.md` | native | native, `chat.useClaudeMdFile` (default on) — **off** here on purpose | we point Copilot straight at `AGENTS.md`, so the one-line import file is redundant for it |
-| `.claude/rules/*.md` (`paths:`) | native, loads when a matching file is read | native — reads `paths:` instead of `applyTo:`; defaults to `**` when omitted | the two official pages disagree: [custom instructions] lists `.claude/rules` as a default workspace location, while the [settings reference] default value omits it (`{ ".github/instructions": true, "~/.claude/rules": false }`). `.vscode/settings.json` enables it explicitly, so the repo works either way |
+| `.claude/rules/*.md` (`paths:`) | native, loads when a matching file is read | not read directly — reached through six thin loaders in `.github/instructions/` | VS Code cannot read instruction files from `.claude/rules`, whatever the [custom instructions] page once suggested. Each rule ships a `<name>.instructions.md` loader whose `applyTo:` mirrors the rule's `paths:` globs and whose body is one pointer at the `.claude/rules` file — the rules stay single-source, the loaders hold none of their own |
 | `.claude/commands/<name>.md` (workflow body) | native, `/<name>` from the file name; `disable-model-invocation: true` keeps the description out of context | not read directly — reached through the `.github/prompts` loader below | the body is written once and both tools execute the same text |
 | `.github/prompts/<name>.prompt.md` (loader) | — (ignored) | native, `/<name>`; `.github/prompts` is the default location and the `.prompt.md` extension is required | a prompt file is user-invoked only, never offered to the model; each loader is a link to the body and holds no rules |
 | Web research from inside a workflow | native `WebSearch` (US-only) and `WebFetch` | built-in `#fetch` for a page, plus the `web` tool in agent mode | `/sdd-plan` asks for "your web search or fetch capability" rather than naming a tool, and requires the model to say so when none is available instead of guessing |
@@ -27,26 +27,41 @@ single files that both tools read. Only genuinely tool-specific things stay sepa
 | `` !`shell` `` injection, `$ARGUMENTS`, `$0`/`$1` | supported | **not** supported — the documented mechanism is `${input:…}` — so the shared bodies use neither |
 | Everything in `.claude/settings.json` except `hooks` (`autoMemoryEnabled`, `permissions`, …) | native | no documented support (treat as ignored) |
 | MCP servers | `.mcp.json`, root key `mcpServers` | `.vscode/mcp.json`, root key `servers` |
-| Auto memory | `~/.claude/projects/<project>/memory/` | no equivalent |
+| Auto memory | `~/.claude/projects/<project>/memory/` — shipped off via `autoMemoryEnabled: false` | the copilot-chat extension's local memory tool — shipped off via `github.copilot.chat.tools.memory.enabled: false` (caveats below) |
 | Output styles, plugins/marketplaces | Claude-specific | Copilot-specific |
 
 ## The `.vscode/settings.json` that makes it explicit
 
 Every location above is already a VS Code default, so a fresh clone works untouched. The
-shipped settings file restates them — and deliberately flips one — so the setup survives a
+shipped settings file restates them — and deliberately flips a few — so the setup survives a
 changed default or a workspace that overrode one:
 
 ```json
 {
   "chat.useAgentsMdFile": true,
   "chat.useClaudeMdFile": false,
-  "chat.instructionsFilesLocations": { ".claude/rules": true },
+  "chat.instructionsFilesLocations": { ".github/instructions": true, ".claude/rules": false },
   "chat.promptFilesLocations": { ".github/prompts": true },
-  "chat.agentFilesLocations": { ".github/agents": true, ".claude/agents": false }
+  "chat.agentFilesLocations": { ".github/agents": true, ".claude/agents": false },
+  "github.copilot.chat.tools.memory.enabled": false
 }
 ```
 
-`.claude/agents` is the flip: VS Code also reads Claude-format agent files from that folder,
+`.claude/rules` is explicitly off: VS Code cannot read instruction files from that folder, so
+the path-scoped rules reach Copilot through the `.github/instructions` loaders instead —
+pointing the location at the folder anyway could only surface files in a dialect VS Code does
+not parse.
+
+`github.copilot.chat.tools.memory.enabled: false` is the Copilot counterpart to
+`autoMemoryEnabled: false` in `.claude/settings.json`: it disables the copilot-chat
+extension's local memory tool, which otherwise writes memory files into the extension's
+storage and auto-injects them into every session. Honest caveat: some bundled builds of the
+extension lack the setting key entirely, and [vscode #318131] (open) reports memory writes
+despite the setting — treat it as a mitigation, not a guarantee. The actual guard is the
+constitution's preference-capture rule: a preference claimed by tool memory is proposed and
+asked about, never silently followed.
+
+`.claude/agents` is a flip: VS Code also reads Claude-format agent files from that folder,
 and it now contains the deep scan's scout in Claude dialect — loading it would surface a
 duplicate scout whose `tools` string VS Code cannot interpret, i.e. a second scout with an
 unrestricted tool set. See the asymmetry below.
@@ -86,3 +101,4 @@ Claude Code: [skills] · [memory/rules].
 [settings reference]: https://code.visualstudio.com/docs/copilot/reference/copilot-settings
 [skills]: https://code.claude.com/docs/en/skills
 [memory/rules]: https://code.claude.com/docs/en/memory
+[vscode #318131]: https://github.com/microsoft/vscode/issues/318131

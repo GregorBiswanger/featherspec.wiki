@@ -130,10 +130,40 @@ both tools on your machine.
 
 Claude Code's auto memory is a machine-local, per-repository note store at
 `~/.claude/projects/<project>/memory/` — effectively a second, invisible Memory Bank. It is not
-in your repository, your teammates never see it, it is not reviewable in a pull request, and
-Copilot has no equivalent. This template keeps exactly one visible source of truth.
+in your repository, your teammates never see it, and it is not reviewable in a pull request.
+This template keeps exactly one visible source of truth.
 
-To re-enable it, set the key to `true` or remove it. Copilot ignores the setting entirely.
+To re-enable it, set the key to `true` or remove it. Copilot ignores this key entirely — its
+memory is a separate system with a separate switch, covered next.
+
+## Copilot memory
+
+"Copilot memory" is **two separate systems**, and only one of them lives on your machine:
+
+1. **GitHub Copilot Memory (Preview)** — server-side and repo-scoped, toggled per account at
+   `github.com/settings/copilot/features`. Turning it off there does **not** govern the local
+   tool below.
+2. **The local memory tool** of VS Code's copilot-chat extension — plain files on your disk:
+
+   | OS | User-scope location |
+   | --- | --- |
+   | Windows | `%APPDATA%/Code/User/globalStorage/github.copilot-chat/memory-tool/memories/` |
+   | macOS | `~/Library/Application Support/Code/User/globalStorage/github.copilot-chat/memory-tool/memories/` |
+   | Linux | `~/.config/Code/User/globalStorage/github.copilot-chat/memory-tool/memories/` |
+
+   The user scope auto-injects the first 200 lines of its files into **every** session on the
+   machine, in every project; repo- and session-scoped files live under workspace storage.
+   Inspect it with **Chat: Show Memory Files**, wipe it with **Chat: Clear All Memory Files**.
+
+The shipped `github.copilot.chat.tools.memory.enabled: false` disables both writing and
+injection — with honest limits: some bundled builds ship without the key at all, and
+vscode issue #318131 (still open) reports memory writes despite the setting
+(injection-despite-disabled was fixed in June 2026). So the setting is the first line of
+defense, not the last. The last is FeatherSpec's own guard, the `AGENTS.md`
+preference-capture rule: a preference exists only as a bullet there. Anything the assistant
+claims to know from tool memory is **proposed and asked about, never silently followed** —
+and the proposal must name its source ("from my saved user memory"), never a vague "your
+notes".
 
 ## MCP
 
@@ -166,21 +196,29 @@ Copilot-only later — see [Committing to One Tool](Committing-to-One-Tool).
 ## `.vscode/settings.json`
 
 Every path FeatherSpec relies on is already a VS Code default. The shipped file restates them —
-and deliberately flips `.claude/agents` off — so the setup survives a changed default or an
+and deliberately flips two locations off — so the setup survives a changed default or an
 overriding workspace:
 
 ```json
 {
   "chat.useAgentsMdFile": true,
   "chat.useClaudeMdFile": false,
-  "chat.instructionsFilesLocations": { ".claude/rules": true },
+  "chat.instructionsFilesLocations": { ".github/instructions": true, ".claude/rules": false },
   "chat.promptFilesLocations": { ".github/prompts": true },
-  "chat.agentFilesLocations": { ".github/agents": true, ".claude/agents": false }
+  "chat.agentFilesLocations": { ".github/agents": true, ".claude/agents": false },
+  "github.copilot.chat.tools.memory.enabled": false
 }
 ```
 
 `chat.useClaudeMdFile` is off because Copilot reads `AGENTS.md` natively — the one-line
-`CLAUDE.md` import file would be redundant for it. `.claude/agents` is off because that folder
-holds the deep scan's scout in Claude dialect, and VS Code reading it would surface a duplicate
-scout with an unrestricted tool set — the VS Code dialect lives in `.github/agents/`. See
-[Interop Matrix](Interop-Matrix).
+`CLAUDE.md` import file would be redundant for it. `chat.instructionsFilesLocations` points at
+`.github/instructions` and flips `.claude/rules` off because VS Code cannot read instruction
+files from `.claude/rules` — Copilot reaches the rules instead through six thin loaders under
+`.github/instructions/` (one `<name>.instructions.md` per rule, its `applyTo` mirroring the
+rule's `paths:` globs, its body pointing at the `.claude/rules` single source; the loaders hold
+no rules themselves). `.claude/agents` is off because that folder holds the deep scan's scout
+in Claude dialect, and VS Code reading it would surface a duplicate scout with an unrestricted
+tool set — the VS Code dialect lives in `.github/agents/`.
+`github.copilot.chat.tools.memory.enabled` is the Copilot counterpart to
+`autoMemoryEnabled: false` — see [Copilot memory](#copilot-memory) above for what it does and
+does not switch off. See [Interop Matrix](Interop-Matrix).

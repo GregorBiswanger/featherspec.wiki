@@ -42,14 +42,21 @@ window reload.
 
 ## Part 1 · Setup — PO + Dev
 
-Once per project. Creates the Memory Bank and fills the architecture snapshot.
+Once per project. Creates the Memory Bank, fills the architecture snapshot, and pins down the
+working agreements.
 
 ```text
 /sdd-setup
 ```
 
 Answer the language question with whatever your team documents in — `English`, `Deutsch`, … —
-and then the short wizard.
+and then the short wizard. Two of its steps are agreements, not data entry: the **quality gate**
+(the wizard proposes exact lint / type-check / test commands from the detected stack, to run
+after every implementation step until zero warnings and errors) and the **TDD working mode** (a
+strict default is presented — test first, failing through a `Not implemented` stub, and a stop
+after every new or changed test for your confirmation — you say whether it fits, no quiz). If
+the repo has no commit yet, the wizard ends by proposing a baseline commit; later plan baselines
+and safe file moves depend on it.
 
 > **Learning point:** open `.memory-bank/`. That is the long-term memory. Everything decided
 > here survives closing the tool, switching to the other assistant, and next Monday. That is what
@@ -166,7 +173,17 @@ Say which steps look wrong before a single line is written.
 > instead of Express, a separate calculation module, `node:test`. The PO has no business in any
 > of them. And conversely: the Dev should never have invented the rounding-cents rule.
 
-### 3.2 · Implement
+### 3.2 · Move to active
+
+Approving the plan is not the start of the work. Before implementation, the pair — spec and plan
+together — moves from `.specs/backlog/` to `.specs/active/` and the spec status becomes
+`In Progress`. Implementation happens in `active/`, not in `backlog/`.
+
+You do not have to type `/sdd-lifecycle` for it: an explicit start signal like `Implement T-001.`
+or `start T-001` covers the still-pending move — the assistant performs it per `/sdd-lifecycle`'s
+procedure and says so.
+
+### 3.3 · Implement
 
 ```text
 Implement T-001.
@@ -187,7 +204,7 @@ Try this: close the session halfway through and start a new one with `/sdd-plan`
 plan, checks it against `git status`, and tells you in three lines what is done, what is next and
 what blocks it.
 
-### 3.3 · Verify
+### 3.4 · Verify
 
 In the terminal:
 
@@ -208,7 +225,7 @@ curl -X POST http://localhost:3000/split -H "Content-Type: application/json" -d 
 Expect roughly `36.67 / 36.67 / 36.66` per person — the leftover cent goes to person one — and a
 total tip of `10`.
 
-### 3.4 · Secure the state
+### 3.5 · Secure the state
 
 ```text
 /sdd-compile
@@ -260,26 +277,47 @@ curl -X POST http://localhost:3000/split -H "Content-Type: application/json" -d 
 /sdd-lifecycle
 ```
 
-Spec and plan move together into `.specs/done/`, the spec status becomes `Implemented`, the plan
-status becomes `Done`, and `.memory-bank/activeContext.md` is updated. The spec stays as a
-versioned living document — the basis for the next iteration.
+Here spec and plan part ways. The spec moves to `.specs/done/` and its status becomes
+`Implemented`. The plan is archived **frozen** into `.specs/plan-archive/` under a dated name —
+the date is the completion day — with one closing edit (status `Done`, handoff closed, a
+`**Spec:**` backlink) and is never edited or deleted after that. The spec keeps hold of it: a
+`**Plan:**` line pointing into `plan-archive/`, plus a dated entry in `## Plan history` — one
+line per iteration, append-only. `.memory-bank/activeContext.md` is reset to its skeleton with
+`Current phase: idle`.
+
+The hand-off ends with a warning — take it seriously in the workshop too: close any still-open
+editor tabs or pending review buffers of the moved files **now**, because a later "save all"
+resurrects them at the old path. Then run `/sdd-overview` once; its duplicate warning is the
+re-check `/sdd-lifecycle` cannot perform after it ends.
+
+You should end with exactly this:
+
+```text
+.specs/done/0001-tip-splitter.md                           ← Status: Implemented, links the plan
+.specs/plan-archive/0001-tip-splitter.2026-08-03.plan.md   ← frozen, Status: Done
+.specs/active/                                             ← empty again
+.memory-bank/activeContext.md                              ← skeleton, Current phase: idle
+```
+
+The spec stays as a versioned living document — the basis for the next iteration.
 
 ## The whole flow at a glance
 
 | Phase | Who | Command | What happens |
 | --- | --- | --- | --- |
-| Setup | PO + Dev | `/sdd-setup` | Memory Bank and architecture snapshot |
+| Setup | PO + Dev | `/sdd-setup` | Memory Bank, architecture snapshot, working agreements |
 | Specify | PO | `/sdd-specify …` | what and why, success criteria, scope |
 | Sharpen | PO | follow-up message | edge cases and product rules |
 | Clarify | PO + Dev | `/sdd-clarify` | a cold second pass finds what the conversation hid |
 | Sign off | PO | — | "Spec approved", swap seats |
 | Plan | Dev | `/sdd-plan …` | tech stack, module structure, baby steps |
 | **Read the plan** | **PO + Dev** | — | **the cheapest review in the cycle — do not skip it** |
+| Start | Dev | `/sdd-lifecycle` | pair → `active/`, spec `In Progress` — the start signal covers it |
 | Implement | Dev | `Implement T-001.` | code step by step, `Verified:` filled, plan kept current |
 | Verify | Dev | `node --test` | tests green, app runs |
 | Compile | Dev | `/sdd-compile` | verdict + evidence per criterion, swap seats |
 | Accept | PO | `curl` against the criteria | check against your own acceptance criteria |
-| Close | PO | `/sdd-lifecycle` | spec → `done/`, iteration finished |
+| Close | PO | `/sdd-lifecycle` | spec → `done/`, plan frozen into `plan-archive/`, iteration finished |
 
 Two rows are not commands. That is deliberate: the two moments with the highest leverage in this
 whole flow are a human reading something, not a tool producing something.
@@ -289,11 +327,17 @@ whole flow are a human reading something, not a tool producing something.
 The PO now also wants each person's amount rounded **up to the next whole euro**.
 
 Run `/sdd-specify` again against the existing spec, then `/sdd-plan`. Watch what happens in
-Mode C: before editing anything, the plan reads its traceability table **in reverse** and tells
-you which steps and which files that one changed rule reaches.
+Mode C: the spec moves back to `active/` — alone — and before writing anything, the archived
+plan's traceability table is read **in reverse** to tell you which steps and which files that
+one changed rule reaches. Then a **fresh** plan lands beside the spec; the archived one stays
+frozen. One immutable plan per iteration, all of them listed in `## Plan history`.
 
 The second lap is noticeably faster — the Memory Bank already knows the context, and the spec is
 the starting point rather than a blank page. That is the payoff of writing it down.
+
+One last note, not a step: when the persistent markdown grows noisy over many iterations,
+`/sdd-clean` dedupes and compacts it safely and reports the tokens saved. A fresh workshop
+project gives it nothing to do — it is a fallback tidy-up, not part of the cycle.
 
 ---
 

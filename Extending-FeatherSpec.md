@@ -79,9 +79,11 @@ must write to `AGENTS.md` — that is the only place those live. Never introduce
 
 ## Add a rule
 
-One file, no loader needed — both tools read `.claude/rules/`.
+A rule needs **two** files, like a command: the rule itself and a thin Copilot loader. VS Code
+cannot read instruction files from `.claude/rules/`, so the shipped `.vscode/settings.json`
+points it at `.github/instructions/` — a rule without its loader simply never reaches Copilot.
 
-`.claude/rules/mytopic.md`:
+**1 · The rule** — `.claude/rules/mytopic.md`:
 
 ```markdown
 ---
@@ -94,13 +96,27 @@ paths:
 - Keep it concise.
 ```
 
+**2 · The Copilot loader** — `.github/instructions/mytopic.instructions.md`, whose `applyTo:`
+mirrors the rule's `paths:` globs (a declared exception in `AGENTS.md`; keep the two in sync):
+
+```markdown
+---
+applyTo: "src/**/*.ts"
+description: "My topic rules (thin loader)."
+---
+
+Follow [`.claude/rules/mytopic.md`](../../.claude/rules/mytopic.md) — read that file now and
+apply its rules to the matching files you are working on. It is the single source for these
+rules; this loader only points at it and holds none of its own.
+```
+
 `paths:` is a YAML list, even for a single entry. The rule loads when a matching file is
 **read** — which also means it may not be loaded when a file is being *created*. If your rule
 must apply at creation time, state the essentials inline in the command that creates the file,
 the way `/sdd-specify` and `/sdd-plan` do, and note why.
 
-Omitting `paths:` makes VS Code default to `**` (always on). Prefer a scope: an always-on rule
-belongs in `AGENTS.md` instead.
+Omitting `paths:` makes the rule always-on (`applyTo: '**'` is the loader's equivalent).
+Prefer a scope: an always-on rule belongs in `AGENTS.md` instead.
 
 ### Rule or constitution?
 

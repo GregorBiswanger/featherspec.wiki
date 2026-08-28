@@ -43,10 +43,13 @@ Rules are **path-scoped and load on read**. Two things to check:
    explicitly read their essentials
    inline, since they *create* the files their rules describe. See
    [Design Decisions](Design-Decisions#the-documented-exceptions).
-2. **In VS Code:** confirm nothing set `.claude/rules` to `false` in
-   `chat.instructionsFilesLocations`. The two official VS Code pages disagree on whether
-   `.claude/rules` is a default location, which is exactly why the shipped
-   `.vscode/settings.json` enables it explicitly.
+2. **In VS Code:** rules do not load from `.claude/rules` at all — VS Code cannot read
+   instruction files from that folder. Copilot reaches each rule through its thin loader
+   `.github/instructions/<name>.instructions.md` (`applyTo` mirrors the rule's `paths:`
+   globs; the body points at the `.claude/rules` single source). Confirm the loader exists
+   and that nothing set `.github/instructions` to `false` in
+   `chat.instructionsFilesLocations` — the shipped `.vscode/settings.json` enables it
+   explicitly (and deliberately sets `.claude/rules` to `false`).
 
 If a rule genuinely needs to be always-on, it belongs in `AGENTS.md`, not in a rule file.
 
@@ -81,15 +84,44 @@ documents follow `DocLanguage`.
 
 See [Configuration](Configuration#hooks).
 
+## Copilot knows things in a fresh project
+
+That is the copilot-chat extension's local memory tool: user-scope memory files auto-inject
+their first 200 lines into **every** session on your machine, in every project — including one
+you just cloned. Run **Chat: Show Memory Files** to see what it holds and **Chat: Clear All
+Memory Files** to wipe it. The shipped `.vscode/settings.json` disables the tool
+(`github.copilot.chat.tools.memory.enabled: false`), but the switch has known gaps — see
+[Configuration](Configuration#copilot-memory) for the two memory systems, the storage paths
+and the limits. Whatever leaks through, FeatherSpec's guard still applies: a preference
+claimed from memory is proposed and asked about, never followed.
+
 ## A spec ended up in two folders
 
-That should not happen — `/sdd-lifecycle` scans all three folders before moving and deletes
-copies in less-advanced folders (done > active > backlog). If it did happen, delete the copies
-manually so exactly one remains, keeping the most advanced folder, then re-run `/sdd-lifecycle`
-to fix the status lines.
+That should not happen — `/sdd-lifecycle` scans all three folders before every move and
+removes duplicates, keeping the copy that holds the current working state (normally the one
+being moved). If it did happen, run `/sdd-lifecycle` and let its duplicate check do the
+removal. For a duplicated **plan** this is the one sanctioned deletion — the never-deleted
+rule protects the plan's content, not stray redundant copies of it — and the check confirms
+which copy is current before deleting, then fixes the status lines.
 
-If a `.plan.md` file ended up in a different folder than its spec, move it back next to the spec.
-A plan must never live apart from its spec.
+In `backlog/` and `active/` a `.plan.md` belongs beside its same-name spec and moves with it.
+A dated plan in `.specs/plan-archive/` lives apart by design — that is the archive, not a
+stray; do not "fix" it back.
+
+## A moved spec or plan reappeared in its old folder
+
+The usual mechanism is not the workflow but your editor: a still-open tab or a pending
+edit-review buffer of the moved file re-saves it at the old path on the next "save all" —
+which is why `/sdd-lifecycle` moves first and edits second, and why its hand-off tells you to
+close or accept those buffers immediately after every move.
+
+**Fix:** delete the stray copy through `/sdd-lifecycle` — its duplicate check is the
+sanctioned removal, and it confirms which copy holds the current working state first.
+
+**Prevention:** close or accept those tabs and buffers right after the move, then run
+`/sdd-overview` once — its warnings catch strays this entry describes, including orphaned
+plans (a `.plan.md` in `backlog/` or `active/` without its same-name spec beside it, or one
+with a dated twin in `plan-archive/`).
 
 ## The plan says one thing, the code says another
 

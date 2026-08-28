@@ -12,13 +12,18 @@ CLAUDE.md                          one line: @AGENTS.md
 
 .github/
   prompts/sdd-*.prompt.md          Copilot loaders — one line each, point at the body
+  instructions/*.instructions.md   Copilot loaders for the path-scoped rules — six thin
+                                   pointers, `applyTo` mirroring each rule's `paths:` globs
   agents/SpecDrivenAgent.agent.md  Copilot-only persona
 
-.vscode/settings.json              makes the interop explicit
+.vscode/settings.json              makes the interop explicit — instruction location
+                                   .github/instructions (.claude/rules off), Copilot
+                                   memory tool off
 
-.specs/                            shared data: backlog/ active/ done/  (+ README)
+.specs/                            shared data: backlog/ active/ done/ plan-archive/  (+ README)
                                    ships EMPTY — your first spec is 0001
-                                   NNNN-slug.md + NNNN-slug.plan.md per feature
+                                   NNNN-slug.md + NNNN-slug.plan.md per feature; finished plans
+                                   frozen as plan-archive/NNNN-slug.YYYY-MM-DD.plan.md
 .memory-bank/                      shared data: projectbrief, systemPatterns,
                                                 activeContext, techContext
 docs/history/                      how FeatherSpec itself was built — delete it in your project
@@ -61,8 +66,9 @@ holds no rules of its own, and it never will.
 ## `.claude/rules/` — path-scoped craft rules
 
 Each rule file declares a `paths:` list in its frontmatter and loads when a matching file is
-read. Both tools understand them (VS Code reads `paths:` where its own instruction files use
-`applyTo:`).
+read. Claude Code loads them natively; Copilot reaches them through the thin loaders in
+`.github/instructions/` below, because VS Code cannot read instruction files from
+`.claude/rules` (its own dialect uses `applyTo:` where these use `paths:`).
 
 | File | Applies to | Covers |
 | --- | --- | --- |
@@ -70,6 +76,7 @@ read. Both tools understand them (VS Code reads `paths:` where its own instructi
 | `specs.md` | `.specs/**/*.md` | how to write a spec file |
 | `plans.md` | `.specs/**/*.plan.md` | how to work inside a plan file |
 | `memory-bank.md` | `.memory-bank/**/*.md` | how to write Memory Bank files, incl. the `activeContext.md` structure |
+| `architecture-map.md` | `.architecture/**/*.md` | how to write a curated module map, within its budget |
 | `repo-docs.md` | README and `docs/` | documentation language |
 
 **`AGENTS.md` states policy; rule files state craft.** The constitution defines the spec and
@@ -115,8 +122,14 @@ Anything the user typed after the command is the argument the workflow refers to
 They exist because Copilot has no other way to expose a slash command: the folder *and* the
 `.prompt.md` extension are both required, so one file cannot serve both tools.
 
-There is deliberately no `.github/instructions/` and no `.github/copilot-instructions.md` — they
-would only duplicate what `.claude/rules/` and `AGENTS.md` already provide.
+## `.github/instructions/` — the Copilot rule loaders
+
+The same pattern once more, for the path-scoped rules: VS Code cannot read instruction files
+from `.claude/rules`, so each rule ships a thin `<name>.instructions.md` loader — six in all,
+one per rule file. Its `applyTo:` frontmatter mirrors the rule's `paths:` globs, and its body
+is a single pointer at the `.claude/rules` file; the rules stay single-source and the loaders
+hold none of their own. There is still no `.github/copilot-instructions.md` — it would only
+duplicate what `AGENTS.md` already provides.
 
 ## `.specs/` and `.memory-bank/` — your data
 

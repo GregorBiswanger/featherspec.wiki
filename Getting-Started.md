@@ -44,7 +44,8 @@ git init
 ```
 
 **Adding it to an existing project?** Copy `AGENTS.md`, `CLAUDE.md`, `.claude/`, `.github/prompts/`,
-`.github/agents/`, `.vscode/settings.json`, `.specs/` and `.memory-bank/` into your repository,
+`.github/instructions/`, `.github/agents/`, `.vscode/settings.json`, `.specs/` and
+`.memory-bank/` into your repository,
 plus the template's `.gitignore` entries (the local-settings block, `.sdd-scan/` and
 `.sdd-update/`). If you
 already have an `AGENTS.md`, merge FeatherSpec's sections into yours rather than replacing
@@ -82,24 +83,29 @@ claude
 Missing? **Restart VS Code completely** — not just a window reload. If they are still missing,
 see [Troubleshooting](Troubleshooting).
 
-`AGENTS.md`, `.claude/rules`, `.github/prompts` and `.github/agents` are all default locations
-in VS Code, so a fresh clone works as-is. The shipped `.vscode/settings.json` restates them
-explicitly so the setup survives a changed default:
+`AGENTS.md`, `.github/prompts` and `.github/agents` are default locations in VS Code, so a
+fresh clone works as-is. The rules under `.claude/rules` are the one thing VS Code cannot read
+as instruction files, so six thin loaders in `.github/instructions/` point at them — the rules
+themselves stay single-source. The shipped `.vscode/settings.json` restates it all explicitly
+so the setup survives a changed default:
 
 ```json
 {
   "chat.useAgentsMdFile": true,
   "chat.useClaudeMdFile": false,
-  "chat.instructionsFilesLocations": { ".claude/rules": true },
+  "chat.instructionsFilesLocations": { ".github/instructions": true, ".claude/rules": false },
   "chat.promptFilesLocations": { ".github/prompts": true },
-  "chat.agentFilesLocations": { ".github/agents": true, ".claude/agents": false }
+  "chat.agentFilesLocations": { ".github/agents": true, ".claude/agents": false },
+  "github.copilot.chat.tools.memory.enabled": false
 }
 ```
 
 `chat.useClaudeMdFile` is deliberately **off**: Copilot reads `AGENTS.md` natively, so the
 one-line import file would be redundant for it. `.claude/agents` is off too: that folder holds
 the deep scan's scout in Claude dialect, and VS Code reading it would surface a duplicate
-scout with an unrestricted tool set — its VS Code twin lives in `.github/agents/`. See
+scout with an unrestricted tool set — its VS Code twin lives in `.github/agents/`.
+`github.copilot.chat.tools.memory.enabled: false` is the Copilot counterpart of
+`autoMemoryEnabled: false` — one visible Memory Bank, no invisible local one. See
 [Interop Matrix](Interop-Matrix).
 
 ## 4 · Run `/sdd-setup` once
@@ -113,17 +119,23 @@ The wizard:
 1. **Asks for your documentation language first.** Answer `English`, `Deutsch`, `Français`, or
    anything else. It is stored as `DocLanguage` in `AGENTS.md` and governs the language of your
    Memory Bank, your specs and your project README from that point on. FeatherSpec's own wiring
-   stays English.
+   stays English. Everything before this question is at most two English sentences; the full
+   SDD orientation follows after your choice, in the language you chose.
 2. **Asks whether this is a new project or existing software**, stating its guess first.
    Existing software routes into the deep architecture scan (see below); a new project
    continues here.
-3. Asks about project name, primary users, tech stack, architecture style, entrypoints, quality
-   gates and coding preferences.
+3. Asks about project name, primary users, tech stack, architecture style, entrypoints and
+   coding preferences — and agrees two working agreements with you: a **quality gate** (the
+   exact commands that run after every completed implementation step, looped until zero
+   warnings and errors) and a **TDD working mode**, where a strict default is presented for
+   you to accept or change, not asked as a quiz.
 4. Seeds `.memory-bank/projectbrief.md`, `techContext.md`, `systemPatterns.md` and
    `activeContext.md` in that language.
 5. Captures a first `architecture:` snapshot in `AGENTS.md` from the actual folder layout, and
    asks you to confirm anything it had to assume.
 6. Records your stated style preferences under *Style & Output Preferences* in `AGENTS.md`.
+7. Proposes a baseline commit if the repository has none — later plan baselines and safe
+   lifecycle moves depend on one; the git write itself waits for your yes.
 
 You only run this once per repository.
 
