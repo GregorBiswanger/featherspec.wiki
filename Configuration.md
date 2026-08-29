@@ -213,7 +213,7 @@ overriding workspace:
 `chat.useClaudeMdFile` is off because Copilot reads `AGENTS.md` natively — the one-line
 `CLAUDE.md` import file would be redundant for it. `chat.instructionsFilesLocations` points at
 `.github/instructions` and flips `.claude/rules` off because VS Code cannot read instruction
-files from `.claude/rules` — Copilot reaches the rules instead through six thin loaders under
+files from `.claude/rules` — Copilot reaches the rules instead through seven thin loaders under
 `.github/instructions/` (one `<name>.instructions.md` per rule, its `applyTo` mirroring the
 rule's `paths:` globs, its body pointing at the `.claude/rules` single source; the loaders hold
 no rules themselves). `.claude/agents` is off because that folder holds the deep scan's scout

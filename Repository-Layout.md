@@ -12,7 +12,7 @@ CLAUDE.md                          one line: @AGENTS.md
 
 .github/
   prompts/sdd-*.prompt.md          Copilot loaders — one line each, point at the body
-  instructions/*.instructions.md   Copilot loaders for the path-scoped rules — six thin
+  instructions/*.instructions.md   Copilot loaders for the path-scoped rules — seven thin
                                    pointers, `applyTo` mirroring each rule's `paths:` globs
   agents/SpecDrivenAgent.agent.md  Copilot-only persona
 
@@ -77,6 +77,7 @@ read. Claude Code loads them natively; Copilot reaches them through the thin loa
 | `plans.md` | `.specs/**/*.plan.md` | how to work inside a plan file |
 | `memory-bank.md` | `.memory-bank/**/*.md` | how to write Memory Bank files, incl. the `activeContext.md` structure |
 | `architecture-map.md` | `.architecture/**/*.md` | how to write a curated module map, within its budget |
+| `knowledge-records.md` | `.memory-bank/systemPatterns.md` | the record shape, the two rationale states, and which sources may establish a reason |
 | `repo-docs.md` | README and `docs/` | documentation language |
 
 **`AGENTS.md` states policy; rule files state craft.** The constitution defines the spec and

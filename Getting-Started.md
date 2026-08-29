@@ -85,7 +85,7 @@ see [Troubleshooting](Troubleshooting).
 
 `AGENTS.md`, `.github/prompts` and `.github/agents` are default locations in VS Code, so a
 fresh clone works as-is. The rules under `.claude/rules` are the one thing VS Code cannot read
-as instruction files, so six thin loaders in `.github/instructions/` point at them — the rules
+as instruction files, so seven thin loaders in `.github/instructions/` point at them — the rules
 themselves stay single-source. The shipped `.vscode/settings.json` restates it all explicitly
 so the setup survives a changed default:
 

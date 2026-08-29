@@ -38,7 +38,9 @@ Produced, all behind their normal gates:
 - the `architecture:` snapshot in `AGENTS.md` — written only through
   `/sdd-architecture-update`'s confirmation gate, never by the scan itself
 - `.memory-bank/techContext.md` — stack, build, run and test facts read from the code
-- `.memory-bank/systemPatterns.md` — observed, undocumented decisions, dated and source-linked
+- `.memory-bank/systemPatterns.md` — observed decisions as **knowledge records**: what the
+  code does, with an evidence path, and why it was meant that way *only where a source says so*
+  (see [Memory Bank](Memory-Bank#systempatternsmd--knowledge-records))
 - optionally `.architecture/<unit>.md` — curated per-module maps, but **only** when the
   snapshot's line cap would otherwise evict navigation facts (see the budget cascade below)
 - on partial coverage: a `coverage:` figure and an `unmapped:` list, so agents know where the
@@ -48,6 +50,20 @@ Deliberately not produced: generated API docs, file inventories, or anything an 
 infer from the code in seconds. Uncurated context files measurably hurt agents; everything
 that survives the scan is decision-relevant navigation knowledge, stated as path patterns
 rather than path lists.
+
+**And deliberately not produced: reasons nobody wrote down.** This is the hardest part of
+reading someone else's system honestly. An agent can see *that* your integration events go
+through an outbox table; it cannot see *why* — and "for guaranteed delivery" is a plausible
+sentence, not a fact about your project. Since 1.6.0 the scan records such a reason only when
+a source states it, and otherwise records `unknown`. A reason found in a code comment or a
+README is kept as a candidate with its exact source; a reason found nowhere is not written at
+all. Where two of your own documents give incompatible reasons, both are kept and neither is
+chosen.
+
+You feel this most on the first scan of an old system: fewer confident sentences, more honest
+gaps — and every gap carries the evidence path you would need to close it. The gaps are the
+point. A wrong reason is inherited by every later session as a constraint; a missing one is
+just a question waiting for whoever knows the answer.
 
 ## How a scan runs
 

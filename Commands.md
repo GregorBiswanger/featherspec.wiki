@@ -13,7 +13,7 @@ through a one-line loader in `.github/prompts/`.
 | [`/sdd-plan`](#sdd-plan) | Spec → persisted baby-step plan file (research, resume, impact analysis) |
 | [`/sdd-compile`](#sdd-compile) | Readiness check: verdict, evidence per acceptance criterion, tests, docs sync |
 | [`/sdd-architecture-update`](#sdd-architecture-update) | Detect drift, update snapshot + Memory Bank (confirmation gate) |
-| [`/sdd-architecture-scan`](#sdd-architecture-scan) | Deep, resumable analysis of an existing codebase → fingerprint (first run and refresh) |
+| [`/sdd-architecture-scan`](#sdd-architecture-scan) | Deep, resumable analysis of an existing codebase → fingerprint and knowledge records (first run and refresh) |
 | [`/sdd-lifecycle`](#sdd-lifecycle) | Spec status, moves between `backlog/`, `active/`, `done/`, plan archiving at completion |
 | [`/sdd-style-update`](#sdd-style-update) | Capture coding style preferences into `AGENTS.md` |
 | [`/sdd-featherspec-update`](#sdd-featherspec-update) | Template version check + safe update from a newer release (customizations preserved) |
@@ -486,9 +486,23 @@ fall back to one unit per turn, worklist updated each time.
 
 **Synthesis** merges reports bottom-up under strict curation — nothing an agent can infer
 from the code in seconds, path patterns over path lists, documented commands executed once
-(network-reaching ones ask first), the *why* into `systemPatterns.md`, the facts into
-`techContext.md`. If the snapshot cap would evict navigation facts, per-module detail
-cascades into `.architecture/<unit>.md` maps.
+(network-reaching ones ask first), the facts into `techContext.md`. If the snapshot cap would
+evict navigation facts, per-module detail cascades into `.architecture/<unit>.md` maps.
+
+**It separates what it saw from why it was meant that way** (since 1.6.0). Each
+decision-relevant pattern becomes a *knowledge record* in `systemPatterns.md`: an observation
+with at least one evidence path, plus a rationale that is either `decided` — naming the ADR,
+the requirement document or the human confirmation it came from — or `unknown`. A reason found
+in a code comment or a README is kept as a `candidate` with its source, never as an
+established one; a reason nothing states is not written down at all. Two trusted documents
+that disagree are both recorded under `conflict` and neither is chosen. Details:
+[Memory Bank](Memory-Bank#knowledge-records).
+
+**One bundled question, at the very end.** If unknowns remain that touch security, compliance
+or data integrity — or a change someone is plausibly about to make — the hand-off asks once,
+naming the subjects and their ids: clarify now, or later when a change touches them? "Later"
+writes a dated deferral marker and asks nothing further. There is no second question, and no
+"why does X exist?" quiz.
 
 **It grades itself before handing over:** ten navigation questions, answered blind from the
 distilled result, then verified against the repository — the score goes into the delta

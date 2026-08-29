@@ -180,6 +180,38 @@ template kept them under `.github/`, which made them look like GitHub plumbing a
 one vendor's folder. At the top level they are visibly *data*, they are tool-neutral, and they
 survive any decision you later make about which assistant to keep.
 
+## Why an unknown reason stays unknown
+
+*Since 1.6.0.* A coding agent reading an unfamiliar system can establish **what** it does. It
+cannot establish **why** — and it is very good at producing a sentence that sounds like it can.
+Left alone, that sentence gets written into `systemPatterns.md`, read by the next session as
+project truth, and used to justify a decision nobody ever made. Persistence is not provenance.
+
+So the scan records the two things separately. An observation carries an evidence path anyone
+can check. A rationale is `decided` only when a source states it and the record names that
+source; otherwise it is `unknown`, and `unknown` is a normal permanent state, not a defect to
+be cleared.
+
+What may *not* establish a reason is the interesting half of the rule:
+
+- **Model inference.** "This pattern is usually for X" is a fact about patterns in general,
+  never about this repository.
+- **Code comments and READMEs.** They are written by humans, but authorship and currency
+  cannot be checked at read time — a comment can outlive the reason it describes by years.
+  They become `candidates` with their exact source, so confirming one costs a sentence.
+- **FeatherSpec's own earlier output.** A Baseline spec or a Memory Bank note that FeatherSpec
+  wrote from *reading code* is inference in a document's clothing. Re-reading it later does not
+  make it true. Inside files FeatherSpec wrote, trust follows an explicit provenance marker,
+  never the file's status — an `Implemented` spec was accepted as a description of what to
+  build, not sentence by sentence as a record of why.
+
+And when two trusted documents disagree, both are kept under `conflict` and neither is chosen.
+This is the case that made the feature worth building: silently taking the one that reads best
+produces a false constraint that looks better documented than the truth.
+
+The cost is one bundled, declinable question at the end of a scan, and some honest gaps in a
+file that used to read as if it knew everything. That trade is the whole point.
+
 ## Why `sdd-` prefixes everything
 
 Two reasons: the commands do not shadow Claude Code's built-in commands, and typing `/sdd` shows
