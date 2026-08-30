@@ -496,7 +496,7 @@ the requirement document or the human confirmation it came from — or `unknown`
 in a code comment or a README is kept as a `candidate` with its source, never as an
 established one; a reason nothing states is not written down at all. Two trusted documents
 that disagree are both recorded under `conflict` and neither is chosen. Details:
-[Memory Bank](Memory-Bank#knowledge-records).
+[Memory Bank](Memory-Bank#systempatternsmd--knowledge-records).
 
 **One bundled question, at the very end.** If unknowns remain that touch security, compliance
 or data integrity — or a change someone is plausibly about to make — the hand-off asks once,
