@@ -17,7 +17,8 @@ structural operations require the rehearsal.
    re-tagging.
 2. **Release = the tagged commit, window = zero.** The stamp bump, the ledger entry and the
    changelog section land **in the same change set** as the feature (in the feature PR, or
-   the final direct commit), and *that* commit is tagged. Between releases, `main` receives
+   the final direct commit — for a contributor's PR, on their branch, see invariant 5), and
+   *that* commit is tagged. Between releases, `main` receives
    only never-write surface (README, wiki-mirrored prose) — wiring that sits unreleased on
    `main` gives every "Use this template" adopter a false baseline.
 3. **The stamp on `main` always equals the latest tag**, and every tag's own tree carries a
@@ -25,6 +26,12 @@ structural operations require the rehearsal.
    fetch and aborts loudly on mismatch.
 4. **The ledger is append-only.** One entry per release in
    `.claude/commands/sdd-featherspec-update.md`'s appendix, even if it is only `- none`.
+5. **Community PRs are merged, never superseded.** When a release is built on a
+   contributor's PR, the release commit is pushed onto *their* PR branch
+   (maintainer edits allowed, or they pull it in) and that PR is merged with
+   rebase-and-merge, so the contributor keeps authorship and the merged badge.
+   Squash would credit them only as a trailer; a separate release PR would
+   close theirs unmerged.
 
 ## Choosing the version number
 
