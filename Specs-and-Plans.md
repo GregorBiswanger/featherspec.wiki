@@ -83,6 +83,13 @@ The spec carries the links. Its `**Plan:**` line has exactly three states over a
 (`- YYYY-MM-DD — [<archive name>](../plan-archive/<archive name>) — <one-line outcome>`), so a
 spec that took three iterations shows three lines, oldest first.
 
+Since 1.7.0 a spec may carry one more header line directly beneath `**Plan:**`:
+`**Ticket:** KEY-42` (GitHub: `#42`; the id may be a link whose text is the id). It is
+optional, present only when `IssueTracker:` in `AGENTS.md` is not `none`, written by
+`/sdd-specify` when it creates the ticket — and it may also be set by hand to link a spec to a
+ticket that already exists. A declined ticket offer leaves the spec untouched.
+`/sdd-lifecycle` reads the line to propose the matching transition on every move.
+
 A plan still sitting beside a `done/` spec is valid legacy from pre-1.5 layouts, not an
 error — `/sdd-lifecycle` archives it in passing with the same procedure. Deleting it would be
 the error.

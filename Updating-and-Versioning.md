@@ -58,6 +58,8 @@ workflow — identical in Claude Code and Copilot agent mode — walks through:
    of [issue #5](https://github.com/GregorBiswanger/featherspec/issues/5): N new, N
    migrated, N conflicts, N pinned. One yes covers the safe batch; deletions, conflicts,
    slot edits and semantic flips stay individual questions.
+   Since 1.7.0 the `IssueTracker:` line reaches older projects exactly this way: a slot edit you
+   confirm individually, arriving with the value `none`.
 5. **Apply** — conflicts offer five answers: keep mine (optionally *pin* the file so future
    updates only report it) · take template (yours goes to the backup) · merge (draft shown
    first) · review manually · rename mine (for name collisions with your own commands —

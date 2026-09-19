@@ -9,6 +9,7 @@
 - [Adopting an Existing Codebase](Adopting-an-Existing-Codebase)
 - [Hands-On Walkthrough](Hands-On-Walkthrough)
 - [Commands](Commands)
+- [Issue Tracker Link](Issue-Tracker-Link)
 - [Updating & Versioning](Updating-and-Versioning)
 
 **Reference**

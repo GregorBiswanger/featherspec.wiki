@@ -128,7 +128,9 @@ The wizard:
    coding preferences — and agrees two working agreements with you: a **quality gate** (the
    exact commands that run after every completed implementation step, looped until zero
    warnings and errors) and a **TDD working mode**, where a strict default is presented for
-   you to accept or change, not asked as a quiz.
+   you to accept or change, not asked as a quiz. Its last question is where your tickets live
+   (GitHub, Jira, another tracker, or nowhere — the default); see
+   [`IssueTracker`](Configuration#issuetracker).
 4. Seeds `.memory-bank/projectbrief.md`, `techContext.md`, `systemPatterns.md` and
    `activeContext.md` in that language.
 5. Captures a first `architecture:` snapshot in `AGENTS.md` from the actual folder layout, and

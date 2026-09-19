@@ -31,6 +31,38 @@ FeatherSpecVersion: 1.2.0 # managed by /sdd-featherspec-update; do not edit by h
 before 1.2.0 carry no stamp — the version is then estimated from feature probes. See
 [Updating & Versioning](Updating-and-Versioning).
 
+## `IssueTracker`
+
+Also in the managed settings block, since 1.7.0:
+
+```yaml
+IssueTracker: none # none | github | jira | <other> — set by /sdd-setup
+```
+
+`none` (the default) switches the feature off entirely: no question, no offer, no context cost
+beyond this one line. Any other value links specs to tickets: `/sdd-specify` offers to create a
+ticket for a finished spec, and `/sdd-lifecycle` names the matching ticket transition inside its
+move proposal — one yes covers both, the network write itself stays behind the Ask-first gate,
+and a tracker failure is recorded in the spec's *Open points* and never blocks the SDD flow.
+
+FeatherSpec ships no tracker API knowledge. The agent uses whatever your tool already has —
+`gh`, the GitHub or Atlassian MCP server, or your tracker's own MCP server — so a Jira endpoint
+change is never a FeatherSpec update. For Jira or another tracker the project key lives in
+`.memory-bank/techContext.md` (constraints section); with `none`, nothing tracker-related is
+written to the Memory Bank at all. Change the value by re-running `/sdd-setup`
+or by editing the line; `/sdd-featherspec-update` delivers the line to older projects as a
+slot edit you confirm individually, and keeps `none`.
+
+> **Connecting Jira in Claude Code** — one command, then authenticate once with `/mcp`:
+> `claude mcp add --transport http --scope user atlassian https://mcp.atlassian.com/v1/mcp`.
+> Atlassian's older `/v1/sse` endpoint is no longer supported. GitHub needs nothing beyond a
+> logged-in `gh` (or the GitHub MCP server).
+
+Teams that want *every* status change synced — not only the explicit lifecycle moves — add one
+bullet to *Style & Output Preferences*; everyone else pays nothing.
+
+Setup per platform, dialog examples and limits: [Issue Tracker Link](Issue-Tracker-Link).
+
 ## The `architecture:` snapshot
 
 Also in `AGENTS.md`, also only there:

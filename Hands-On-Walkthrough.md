@@ -339,6 +339,14 @@ One last note, not a step: when the persistent markdown grows noisy over many it
 `/sdd-clean` dedupes and compacts it safely and reports the tokens saved. A fresh workshop
 project gives it nothing to do — it is a fallback tidy-up, not part of the cycle.
 
+## Optional: link the spec to a ticket
+
+Works the same with GitHub Issues or Jira. Set `IssueTracker:` in `AGENTS.md` to `github` or
+`jira` (re-run `/sdd-setup`, or edit the line), then run `/sdd-specify` for one small feature and
+answer **yes** to *Create a ticket for this spec?*. Move it with `/sdd-lifecycle <spec> active`,
+answer **yes** once more — and look at the ticket in your tracker: created from the spec, now
+*In Progress*. Connecting your tracker and everything else: [Issue Tracker Link](Issue-Tracker-Link).
+
 ---
 
 *Adapted from the Spec-Driven Development hands-on workshop for Product Owners by

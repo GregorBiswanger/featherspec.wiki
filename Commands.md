@@ -7,7 +7,7 @@ through a one-line loader in `.github/prompts/`.
 | Command | Purpose |
 | --- | --- |
 | [`/sdd-overview`](#sdd-overview) | Workflow overview, current spec status, command list |
-| [`/sdd-setup`](#sdd-setup) | Onboarding wizard: `DocLanguage`, Memory Bank, architecture snapshot, working agreements (quality gate, TDD working mode) |
+| [`/sdd-setup`](#sdd-setup) | Onboarding wizard: `DocLanguage`, Memory Bank, architecture snapshot, working agreements (quality gate, TDD working mode), issue tracker |
 | [`/sdd-specify`](#sdd-specify) | Adaptive product-owner interview → lean spec with testable acceptance criteria |
 | [`/sdd-clarify`](#sdd-clarify) | Adversarial pass over a spec: contradictions, ambiguity, untestable criteria, implementation posing as intent, missing failure modes |
 | [`/sdd-plan`](#sdd-plan) | Spec → persisted baby-step plan file (research, resume, impact analysis) |
@@ -136,7 +136,12 @@ otherwise — never a code fence, which kills wrapping in chat clients.
 
 The wizard, in order: project name and one-liner · primary users · tech stack *(pre-filled)* ·
 architecture style · repo entrypoints *(pre-filled)* · quality gate · TDD working mode · coding
-preferences.
+preferences · issue tracker *(last, default `none`)*.
+
+The issue-tracker question is deliberately the last one and costs nothing to skip: `none` keeps
+the template exactly as before. `github`, `jira` or any other tracker name switches on the
+ticket link described under [`IssueTracker`](Configuration#issuetracker) — the wizard asks for
+the project key where a tracker needs one, never for credentials, and verifies nothing live.
 
 Architecture style is asked even when it has a guess — it is the one item that needs
 interpretation rather than reading, so it says what it inferred and lets you correct it.
@@ -238,6 +243,11 @@ words that make a criterion impossible to fail. See
 
 Say "done", "that's enough" or "write the spec" at any point and it stops asking and writes with
 what it has. Full document structure: [Specs and Plans](Specs-and-Plans).
+
+**With an issue tracker configured** (`IssueTracker:` in `AGENTS.md` not `none`) the hand-off
+offers to create a ticket for the spec *before* proposing the commit, so the committed spec
+already carries its `**Ticket:**` line. The offer is Ask-first and never blocks: a "no" changes
+nothing, a failure lands as `Ticket: pending — <reason>` in *Open points*.
 
 ---
 
@@ -519,7 +529,13 @@ Full walkthrough with a transcript: [Adopting an Existing Codebase](Adopting-an-
 **Argument hint:** `[spec path] [newStatus — vocabulary in AGENTS.md]`
 
 Moves specs between `backlog/`, `active/` and `done/`, archives plans at completion, and keeps
-statuses honest.
+statuses honest. A spec carrying a `**Ticket:**` line gets its tracker transition named inside
+the same move proposal — into `active/` means "In Progress", into `done/` "Done" plus a one-line
+completion comment, reactivation back to "In Progress", `Deprecated` closes with a comment naming
+the successor. On GitHub, which has no status field, that is a comment on the active move, close
+on done and reopen on reactivation — never invented labels. One yes covers move and transition;
+the network write stays behind the Ask-first gate; a failing tracker is recorded in *Open points*
+and never blocks the move.
 
 **The safety rules it enforces:**
 

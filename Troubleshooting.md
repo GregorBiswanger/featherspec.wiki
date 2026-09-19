@@ -163,6 +163,13 @@ those never count as your edits. The usual real cause is a project adopted from 
 mid-cycle state of the template rather than a release tag, so no tag matches your base. The
 updater detects this and offers a re-baseline.
 
+## No ticket offer after `/sdd-specify`
+
+Check `IssueTracker:` in the settings block of `AGENTS.md` — with `none` the offer never appears,
+by design. With `github` or `jira`, check that your tracker's access is connected in your tool
+(`gh auth status`, or the MCP server under `/mcp` in Claude Code and in the Extensions view in
+VS Code). Setup per platform: [Issue Tracker Link](Issue-Tracker-Link).
+
 ## Still stuck?
 
 Open an issue: <https://github.com/GregorBiswanger/featherspec/issues>

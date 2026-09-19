@@ -94,6 +94,19 @@ plan still sitting beside a `done/` spec is pre-1.5 legacy and gets archived in 
 Yes — two Markdown files, no registration. See
 [Extending FeatherSpec](Extending-FeatherSpec#add-a-command).
 
+### Do I have to link specs to a tracker?
+
+No. `/sdd-setup` asks once, `none` is the default, and with `none` you never see a ticket
+question, a ticket line or a tracker mention — the feature costs one line in `AGENTS.md`. Teams
+with Jira or GitHub Issues switch it on with a single answer: [Issue Tracker Link](Issue-Tracker-Link).
+
+### Why does FeatherSpec not ship Jira or GitHub API knowledge?
+
+Because it ages. Endpoints move, payload formats change, and every such change would become a
+FeatherSpec update for everyone. Instead the agent uses whatever your tool already has — `gh`, the
+GitHub or Atlassian MCP server, or your tracker's own — and FeatherSpec only says *what* to do
+with a ticket, never *how* to call an API.
+
 ### How do I update to a new FeatherSpec version?
 
 Run `/sdd-featherspec-update` (optionally naming a target version; the default is the latest
