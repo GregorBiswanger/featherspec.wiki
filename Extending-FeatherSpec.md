@@ -52,7 +52,8 @@ never holds a rule of its own.
 Invoked as `/sdd-mytask` in both tools. Claude Code picks up new command files without a
 restart; VS Code may need a full restart, not just a window reload.
 
-One naming caveat: the template's shipped `sdd-*` filenames are reserved.
+One naming caveat: the template's shipped `sdd-*` filenames are reserved — since 1.8.0 that
+includes `sdd-reverse-specify`, the agent name `sdd-reverse-scout` and the folder `.sdd-reverse/`.
 `/sdd-featherspec-update` never touches files it does not ship, so your own commands are
 invisible to it — but if a future release ships a command with your chosen name, the update
 surfaces a conflict with a *rename mine* option (renames body, loader and table row

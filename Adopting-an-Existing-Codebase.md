@@ -175,6 +175,85 @@ path instead of rescanning the world. Model advice in one line: scouts are cheap
 territory, synthesis rewards a reasoning model — see
 [Configuration](Configuration#model-choice-per-workflow).
 
+## Reverse specification
+
+The scan answers *where* things are. It does not answer *what the software does* from a
+user's point of view — and in a brownfield system that knowledge usually lives only in code,
+tests, contracts and people's heads. Since 1.8.0, [`/sdd-reverse-specify`](Commands#sdd-reverse-specify)
+closes that gap:
+
+```text
+existing implementation → evidence → human validation → Baseline spec → normal SDD from here on
+```
+
+**The wizard offers it once.** At the very end of the existing-software path — setup is
+already complete — `/sdd-setup` asks whether it should look for the existing functional
+capabilities. It recommends three to five areas to start with, read from the confirmed
+snapshot alone: modules that carry a `map:` reference (the deep tier — central or high-churn)
+and areas whose knowledge records carry an `unknown` reason touching security, compliance or
+data integrity. You answer *the recommended areas*, *the whole application* or *no, finish
+setup*. Declining writes nothing and changes nothing; the command stays available forever.
+The wizard contains no reverse logic of its own — it runs the same workflow you would type.
+
+**Why not simply document the whole repository?** Because the teams that tried advise
+against it. OpenSpec tells adopters to resist back-filling specs for code they are not
+changing, Spec Kit's guide for existing projects says a spec is not a retroactive description
+of every existing behaviour, and BMAD retired its `document-project` workflow because static
+descriptions of code go stale while agents read the code itself just fine. They are right
+about *bulk* generation: a pile of unvalidated text is expensive to review, quietly wrong,
+and pollutes every later session. FeatherSpec therefore does four things differently:
+
+- **Scope is the dial.** The first result is a capability *map*, not specs. You reconstruct
+  what is about to change or must be protected; everything else stays `deferred` and costs
+  nothing. One capability per analysis round.
+- **Capabilities, not modules.** `OrderController` never becomes a spec; "Approve an order"
+  does, and it may span three components. The map is yours to correct before anything is read
+  deeply.
+- **Evidence, then doubt, then you.** Every reconstructed rule points at `path:line`. It is
+  `[Inferred]` or `[Uncertain]` — never a percentage — until a person confirms it. Conflicts
+  between description, plan, tests and code are shown, not settled. The interview asks about
+  the doubts first and batches the rest, so you review the delta of doubt, not a wall of text
+  — and it only checks that it understood the software; it never asks what it should do. It
+  also never asks about what nobody could have seen: a retry count, a stored value, the order
+  two things happen in. Those stay in the spec on their evidence and are shown, not asked.
+- **Secrets stay where they are.** Scouts copy every threshold, limit and message they find,
+  but never a password, token, key or connection string: the place is named as a check for a
+  developer instead. Nothing of that kind reaches a report or a spec.
+- **Nothing is auto-loaded.** Candidates live in `.sdd-reverse/` and no always-on file points
+  there. What survives promotion is a normal, lean `Baseline` spec with an eight-line
+  *Technical Reference* — read on demand, like every other spec.
+
+**What it costs.** A planning figure from the release validation, not a guarantee: roughly
+60–100k newly read tokens per capability plus cached re-reads, a few minutes each; a twelve-
+capability service of ~3,700 lines took about 35 minutes end to end. Scouts inherit your
+session model — [Configuration](Configuration#scout-model) shows how to pin a cheaper one in
+`sdd-reverse-scout`, exactly as for the scan's scout.
+
+**How far the validation reached is written down.** Nobody knows every case, and "don't
+know" is a normal answer. It leaves the statement as it is — markers report how clearly the
+code settles something, never how much of it a person recognised. A line under *Open points*
+of the promoted Baseline names which IDs a person confirmed and which rest on the code alone.
+A Baseline also carries a `Clarified:` line once `/sdd-clarify` has read it with fresh eyes —
+that read is due before anyone plans a change against it, and `/sdd-plan` says so if it is
+missing.
+
+**The honest limits.** A machine can only notice a bug when a second source contradicts the
+code — a test, the plan, a comment, your description. A wrong behaviour that nothing
+contradicts reads as `[Inferred]`, and only your validation catches it. That is why
+`[Confirmed]` can never be written by the tool. And a reverse Baseline states what the
+software does today, as people confirmed it — not what it should do. Where the code could
+harm or mislead someone, or does something other than people believe, the spec keeps a
+*finding* instead of a rule; deciding what should change is ordinary SDD work with
+`/sdd-specify`, and reverse specification never touches code.
+
+**Code first, spec second — in a FeatherSpec project too.** The same command covers a
+feature that was built straight from a technical plan (`/sdd-reverse-specify
+docs/payment-refactor.plan.md` — plan, code and tests become three sources of evidence, the
+plan stays historical evidence, and no retrospective plan is invented) and code that simply
+came first (`/sdd-reverse-specify src/billing`). Ask `/sdd-specify` to document something
+that already exists and it hands over to this command instead of keeping a second
+implementation.
+
 ## FAQ
 
 **Huge monorepo?** The worklist gate is where you defer: keep the high-churn units, mark the
@@ -185,6 +264,11 @@ and the depth cap of 3 keep any single scout's job graspable.
 **Can I stop mid-scan?** Anytime. The worklist is the resume point; nothing depends on the
 chat session. You can also say *"distill what we have"* to synthesize from the units done so
 far and leave the rest as `unmapped:`.
+
+**Is `.sdd-reverse/` safe to delete?** `reports/` always — it is raw evidence and gitignored.
+Candidates and the worklist are your validation state: commit them while a validation is in
+flight, delete them when every row is `promoted`, `deferred` or `rejected` and you no longer
+need the list of what was seen. The command asks the cleanup question itself.
 
 **Is `.sdd-scan/` safe to delete?** Yes, always — it is volatile working state and the scan
 offers the deletion itself after a confirmed merge. Everything curated has moved on to the

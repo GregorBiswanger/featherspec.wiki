@@ -1,6 +1,6 @@
 # Commands
 
-Both tools expose the same twelve `/sdd-*` commands, because both execute the same body file
+Both tools expose the same thirteen `/sdd-*` commands, because both execute the same body file
 under `.claude/commands/`. Claude Code runs those files directly; GitHub Copilot reaches them
 through a one-line loader in `.github/prompts/`.
 
@@ -14,6 +14,7 @@ through a one-line loader in `.github/prompts/`.
 | [`/sdd-compile`](#sdd-compile) | Readiness check: verdict, evidence per acceptance criterion, tests, docs sync |
 | [`/sdd-architecture-update`](#sdd-architecture-update) | Detect drift, update snapshot + Memory Bank (confirmation gate) |
 | [`/sdd-architecture-scan`](#sdd-architecture-scan) | Deep, resumable analysis of an existing codebase → fingerprint and knowledge records (first run and refresh) |
+| [`/sdd-reverse-specify`](#sdd-reverse-specify) | Existing code, tests or plan → evidence → human validation → `Baseline` spec (brownfield, code-first) |
 | [`/sdd-lifecycle`](#sdd-lifecycle) | Spec status, moves between `backlog/`, `active/`, `done/`, plan archiving at completion |
 | [`/sdd-style-update`](#sdd-style-update) | Capture coding style preferences into `AGENTS.md` |
 | [`/sdd-featherspec-update`](#sdd-featherspec-update) | Template version check + safe update from a newer release (customizations preserved) |
@@ -24,7 +25,8 @@ through a one-line loader in `.github/prompts/`.
 (active → done). The backlog → active move also rides on an explicit start signal — see
 [`/sdd-plan`](#sdd-plan). Run `/sdd-architecture-update` whenever the
 structure changes. On a brownfield repository, run `/sdd-architecture-scan` before the first
-spec — see [Adopting an Existing Codebase](Adopting-an-Existing-Codebase).
+spec, and `/sdd-reverse-specify` for behaviour that already exists — see
+[Adopting an Existing Codebase](Adopting-an-Existing-Codebase).
 
 Two things in that flow are not commands. `/sdd-clarify` is, but the **plan review** is yours —
 and it is the highest-leverage minute in the cycle, because a wrong step produces hundreds of
@@ -119,7 +121,10 @@ template's own folders, states its guess, then asks: *"Is this a new project, or
 software we are adopting?"* New project → the wizard below runs unchanged. Existing software →
 it collects only the answers a human must give (project name, users, TDD working mode, coding
 preferences) and runs `/sdd-architecture-scan`, which answers the rest from the code — see
-[Adopting an Existing Codebase](Adopting-an-Existing-Codebase).
+[Adopting an Existing Codebase](Adopting-an-Existing-Codebase). Since 1.8.0 that path ends with
+one optional offer, as its own final question: reconstruct the existing functional capabilities
+with [`/sdd-reverse-specify`](#sdd-reverse-specify), starting from three to five areas the
+wizard recommends from the confirmed snapshot. *No* writes nothing and changes nothing.
 
 **Then it reads your repository before asking anything else** — manifests and lock files for the
 stack, the tree's top two levels for entrypoints and modules, CI config and test scripts for
@@ -205,6 +210,11 @@ engineer and architect, and asks only the questions your particular idea actuall
 (for the next number and to avoid duplicates), `.memory-bank/techContext.md`,
 `systemPatterns.md`, `activeContext.md`, and the `architecture:` snapshot. Stack and boundaries
 are known, so it does not ask for them.
+
+**Documenting what already exists is not its job.** Ask it to write down behaviour that is
+already implemented and it hands over to [`/sdd-reverse-specify`](#sdd-reverse-specify) — the
+only place where reconstruction, validation and the `Baseline` promotion live (before 1.8.0
+this was a short *Baseline mode* inside `/sdd-specify`).
 
 **On brownfield it reads the code too — before the first question.** Those Markdown files
 *describe* the system; they are not the system, and they drift. So it finds the modules,
@@ -521,6 +531,113 @@ runs at the end exactly as if you had typed it. After a confirmed merge it asks 
 to delete the raw `.sdd-scan/` analysis.
 
 Full walkthrough with a transcript: [Adopting an Existing Codebase](Adopting-an-Existing-Codebase).
+
+---
+
+## `/sdd-reverse-specify`
+
+**Argument hint:** `[target: path | folder | symbol | plan file]` *(optional)* · since 1.8.0
+
+The reverse counterpart of `/sdd-specify`. `/sdd-specify` asks *what should the system do?*;
+this command asks *what does the system do today — and did we understand it right?* Use it
+for a brownfield application, for a feature that was built straight from a technical plan,
+or for code that simply came first. Three rules govern it: code shows what the system does,
+never what was meant; nothing reconstructed becomes a spec without a human's yes; and nobody
+is asked what the system should do — that stays the question of `/sdd-specify`.
+
+**The target is an analysis boundary, never a spec boundary.** Point it at
+`src/orders/ApprovalService.cs`, `src/billing`, a symbol or a `*.plan.md` — one class may
+carry several capabilities, one capability may span several classes. Without a target it
+asks once: the whole application (navigated through the `architecture:` fingerprint — it
+never rescans the repository blindly) or a specific area. It reuses what `projectbrief.md`,
+existing specs and the conversation already say about the product and asks only what is
+missing, at most four questions. That description is a hypothesis: description and code are
+two sources of evidence that may disagree.
+
+**The files decide where it resumes.** Everything lives in `.sdd-reverse/`: `_context.md`
+(mode, target, the functional description with its sources), `_worklist.md` (the capability
+map with a status per row: `pending | analyzed | validating | promoted | deferred |
+rejected`), `candidates/` and `reports/`. Close the session anywhere; the next invocation
+continues — and the validation can be done days later, by someone else.
+
+**First gate — the capability map.** From the fingerprint and the *heads* of the entry
+points only, it proposes what the software lets people do: verb + object in the actor's
+words ("Approve an order"), never `OrderController`. You rename, merge, split, defer or
+reject; each accepted row is one analysis round, and deferring costs nothing. In focused mode
+the map is small and the question is which of the capabilities found in the target to
+reconstruct.
+
+**Evidence comes from isolated scouts.** For one capability at a time, `sdd-reverse-scout`
+agents read the code through three lenses — entry and flow, rules and states, tests and
+contracts — so their reports triangulate; a small capability gets one scout carrying all
+three. A scout states what the code does, each statement with its `path:line`: never why,
+never "intended", and never a value it did not read ("what such systems usually do" is not
+evidence). Unreachable code is listed as unreferenced, not as behaviour. Environments that
+cannot delegate work one lens per turn.
+
+**Before you see it, the candidate is attacked once.** A `check` scout gets the finished
+candidate and tries to prove every rule, criterion and finding false in the code — a missing
+condition, a wrong order, a trigger not covered, a consequence that goes too far — and checks
+that every evidence pointer resolves. Synthesis also walks the scout reports once more, so no
+limit, rounding direction, ordering or unchecked bound stays behind. That round costs about a
+third more per capability and is the reason the questions you get are worth answering.
+
+**The candidate is a temporary, self-describing file** —
+`.sdd-reverse/candidates/<slug>.reverse-spec.md`, headed by a banner, `**Status:** Reverse
+candidate`, `**Origin:**` and `**Analyzed at:** <commit> · <date>`. Its body has the
+structure of a `/sdd-specify` spec, so promotion is a move, not a rewrite. Every rule and
+criterion carries exactly one marker:
+
+| Marker | Meaning | Who writes it |
+| --- | --- | --- |
+| `[Inferred]` | read in a reachable code body, unambiguous, no source disagrees | synthesis |
+| `[Uncertain]` | the code alone does not settle what an actor experiences: sources disagree, it depends on something outside the repository, or only names hint at it | synthesis |
+| `[Confirmed]` | a human validated it | only the validation |
+
+There are no percentages and no scores. Technology stays out of rules and criteria — class
+names, endpoints and status codes live in the `## Evidence` table as pointers. Sources that
+cannot both be true land in `## Conflicts` and are never resolved silently. Behaviour that
+could harm or mislead a person — someone gets what is not theirs, loses input, waits without
+an answer — and checks the code does not make become **findings**: stated as their
+consequence for a person, kept under *Open points*, never a rule. Unreferenced code becomes a
+check for a developer, never a rule.
+
+**Second gate — validation: it checks its understanding, never your intent.** Every question
+states what the system does today and asks whether that is how you know it — *"Today, a
+member with a loan 21 days overdue cannot borrow another book. Is that how you know it?"*
+Conflicts and `[Uncertain]` items come one per message, `[Inferred]` items in rounds of five
+to seven as one confirmation, and the findings at the end in one message, for information —
+there is nothing to decide about them. You answer *correct*, *not correct*, *don't know* or
+*pause*, in your documentation language. Nobody is asked for a limit, a message, a time span
+or a decision the system does not already have: that is the question of `/sdd-specify`, once
+someone decides to change the behaviour. After *not correct* the command asks once what the
+system does instead, as you know it, and looks for that in the code — if it misread, it fixes
+the statement; if the code says otherwise, the statement leaves the spec and becomes a
+finding that records both views. A belief never becomes a rule the code does not have, and a
+wish you volunteer is kept verbatim as a wish for later. Anyone who knows the behaviour may
+answer — a user, a product owner, a developer for technical-domain rules — and the
+validator's name is recorded. Questions are about what an actor sees, does or decides, never
+about where state is stored or which timer fires; a doubt only running the code can settle
+becomes a check for a developer. Text people see — a message, a button — is quoted character
+for character as the code has it, so a later test can assert it; a removed item's ID is never
+reused, and *Open points* names it. This command never changes code.
+
+**Promotion ends the special case.** Once you call a capability sufficiently validated, it
+becomes `.specs/done/NNNN-<slug>.md` with `**Status:** Baseline`, `**Plan:** _none_`,
+`**Origin:** Reverse — Brownfield` (or `Reverse — Technical Plan`) and `**Validated by:**`.
+Markers disappear; reviewed but unresolved uncertainty, findings and wishes stay visible
+under *Open points*.
+Evidence and conflicts shrink to a `## Technical Reference` of at most eight lines — paths
+and symbols that let a later `/sdd-plan` start without searching. No retrospective plan is
+ever written, candidates never enter `backlog/` or `active/`, and from here on it is a
+normal spec: a later change runs `/sdd-plan` and the usual lifecycle. The hand-off recommends
+`/sdd-clarify` in a fresh context.
+
+**What it deliberately does not do:** document the whole repository in one go, generate
+architecture or API documentation, invent reasons, or load candidates into every session —
+nothing in `AGENTS.md` ever points into `.sdd-reverse/`. Reconstruct what is about to change
+or must be protected; the rest waits on the worklist. Background, costs and the honest
+limits: [Adopting an Existing Codebase](Adopting-an-Existing-Codebase#reverse-specification).
 
 ---
 

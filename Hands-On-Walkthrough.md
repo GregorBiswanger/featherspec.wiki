@@ -347,6 +347,35 @@ answer **yes** to *Create a ticket for this spec?*. Move it with `/sdd-lifecycle
 answer **yes** once more — and look at the ticket in your tracker: created from the spec, now
 *In Progress*. Connecting your tracker and everything else: [Issue Tracker Link](Issue-Tracker-Link).
 
+## Optional: code first, spec second
+
+Not every change arrives spec-first. Try the reverse direction on the app you just built —
+Dev and PO together, ten minutes.
+
+1. **Dev — build something without a spec.** Ask the assistant directly, no `/sdd-*` command:
+   *"Add a `GET /health` endpoint that answers `{ "status": "ok" }` and refuses every other
+   method — tests included."* Let it implement and run the quality gate.
+2. **Dev — reconstruct it:** `/sdd-reverse-specify src/`. Confirm the short functional
+   description, then look at the **capability map**: the health check should appear as its own
+   capability in plain words, next to *Split a bill* — not as `server.js`. Answer which one to
+   reconstruct (the health check) and let the scout read.
+3. **PO — validate.** The candidate in `.sdd-reverse/candidates/` is *not* a spec yet: every
+   rule is `[Inferred]` or `[Uncertain]`. Answer the questions — each states what the app does
+   today and asks whether that is how you know it; doubts come first, the rest as one batched
+   confirmation. Try each answer once: **correct**, **not correct** on one item (say what you
+   believe happens instead), **don't know** on another. Then say the capability is
+   sufficiently validated.
+4. **Both — look at the result.** `.specs/done/NNNN-…md` is a normal spec with
+   `**Status:** Baseline`, `**Origin:** Reverse — Brownfield`, your name under
+   `**Validated by:**`, and a `## Technical Reference` of a few lines. No plan was invented,
+   nothing landed in `backlog/`, and the candidate is gone. The item you did not know is
+   still visible under *Open points* — and the one you called not correct is either fixed or
+   kept there as a finding with both views, never as a rule the code does not have.
+
+What to notice: you were only asked whether the tool understood what the app does today —
+never what it should do. That question belongs to the next change, which starts like every
+other: `/sdd-specify` against that Baseline, then `/sdd-plan`.
+
 ---
 
 *Adapted from the Spec-Driven Development hands-on workshop for Product Owners by

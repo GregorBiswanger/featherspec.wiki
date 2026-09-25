@@ -54,6 +54,9 @@ now.
 
 ## One scout, two dialects
 
+*(Since 1.8.0 the same holds for `sdd-reverse-scout`, the evidence reader of
+`/sdd-reverse-specify` — two files, one body.)*
+
 The deep scan's `sdd-scout` agent must exist for both tools, and it is the one artifact where
 a single shared file is impossible: Claude Code wants `tools: Read, Grep, Glob, Write` — a
 comma-separated string — while VS Code wants `tools: ['read', 'search', 'edit']` as a YAML

@@ -34,7 +34,21 @@ Each spec declares its status near the top:
 ```
 
 `Baseline` documents existing behaviour as-is — the brownfield starting point. Baseline specs
-live in `done/` without a plan and are exempt from the evidence gate.
+live in `done/` without a plan and are exempt from the evidence gate. Since 1.8.0 they are
+created by [`/sdd-reverse-specify`](Commands#sdd-reverse-specify) from validated evidence and
+carry their provenance in the header — provenance only, no second lifecycle:
+
+```markdown
+**Status:** Baseline
+**Plan:** _none_
+**Origin:** Reverse — Brownfield        <!-- or: Reverse — Technical Plan -->
+**Validated by:** <names> · <date>
+```
+
+plus a `## Technical Reference` of at most eight lines (architecture reference, primary
+implementation, main contract, deciding tests) that a later `/sdd-plan` starts from. A
+candidate that is not validated yet is *not* a spec: it lives in
+`.sdd-reverse/candidates/*.reverse-spec.md` and never enters `backlog/` or `active/`.
 
 When a spec is implemented and its tests pass, the pair splits: the spec moves to `done/` with
 status `Implemented`, the plan is archived — frozen — under `.specs/plan-archive/`, and the

@@ -99,10 +99,20 @@ the scan offers the cleanup itself after a confirmed merge.
 half-finished scan, remove the `.sdd-scan/` lines from `.gitignore` and commit the folder; the
 next `/sdd-architecture-scan` on any machine resumes from the committed worklist.
 
+## `.sdd-reverse/`
+
+`/sdd-reverse-specify` works in `.sdd-reverse/`: `_context.md`, `_worklist.md` (the
+capability map), `candidates/` and `reports/`. Unlike the scan's folder it is **not**
+volatile as a whole — only `reports/` is gitignored. Candidates and the worklist are
+validation state: commit them, and a colleague who knows the behaviour can continue the
+validation on another machine, days later. A promoted candidate leaves the folder; the
+command offers the cleanup itself once no row is `pending` or `validating`. No always-on file
+ever points into this folder, so nothing in it costs context until you run the command.
+
 ## Scout model
 
-The `sdd-scout` agent files ship **without** a `model:` field — scouts inherit your session
-model. That is deliberate: the template prescribes no model in either tool; which model does
+The `sdd-scout` and `sdd-reverse-scout` agent files ship **without** a `model:` field — scouts
+inherit your session model. That is deliberate: the template prescribes no model in either tool; which model does
 the reading is your call, per session or per repository.
 
 The cost mechanics, so the call is informed: the scan's biggest price lever is the model the

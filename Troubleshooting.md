@@ -170,6 +170,22 @@ by design. With `github` or `jira`, check that your tracker's access is connecte
 (`gh auth status`, or the MCP server under `/mcp` in Claude Code and in the Extensions view in
 VS Code). Setup per platform: [Issue Tracker Link](Issue-Tracker-Link).
 
+## `/sdd-reverse-specify` reads everything itself instead of sending scouts
+
+The command delegates code reading to the `sdd-reverse-scout` agent when the tool can run
+subagents. In VS Code that needs the agent tool (`runSubagent`) enabled for the chat mode you
+are in; when it is missing — or a custom subagent fails to start — the workflow falls back
+to reading one evidence lens per turn in the main context. The result files are the same,
+but the run costs more context. Check `.github/agents/sdd-reverse-scout.agent.md` exists and
+that `chat.agentFilesLocations` in `.vscode/settings.json` still lists `.github/agents`.
+
+## A reverse candidate shows up where specs belong
+
+It should not: candidates live only in `.sdd-reverse/candidates/*.reverse-spec.md` and carry
+`**Status:** Reverse candidate` plus a banner. A file like that inside `.specs/` was moved by
+hand or by a confused session — move it back and run `/sdd-reverse-specify` to validate and
+promote it properly. `/sdd-overview` lists candidates that still wait for validation.
+
 ## Still stuck?
 
 Open an issue: <https://github.com/GregorBiswanger/featherspec/issues>

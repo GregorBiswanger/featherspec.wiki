@@ -16,7 +16,7 @@ deliberate: see [Design Decisions](Design-Decisions#deliberate-constraints-in-th
 ### Why are there no skills?
 
 Both tools read every skill's `name` and `description` up front so the model can decide to load
-it — which means twelve workflow descriptions in the system prompt of every request. These
+it — which means thirteen workflow descriptions in the system prompt of every request. These
 workflows have side effects and should run only when you type them, so they are *commands*
 instead. Full reasoning: [Design Decisions](Design-Decisions#no-skills-on-purpose).
 
@@ -88,6 +88,16 @@ Into `.specs/plan-archive/`, frozen and stamped with its completion date —
 deleted* is a constitution invariant, not a housekeeping preference. Reactivating a done spec
 moves the spec alone; `/sdd-plan` then writes a fresh plan — one frozen plan per iteration. A
 plan still sitting beside a `done/` spec is pre-1.5 legacy and gets archived in passing.
+
+### Can it write specs for code that already exists?
+
+Yes — since 1.8.0 that is [`/sdd-reverse-specify`](Commands#sdd-reverse-specify): point it at a
+file, a folder, a symbol or a technical plan, or let `/sdd-setup` offer it after the
+architecture scan. It reconstructs behaviour as evidence-backed *candidates*, asks you about
+the doubts first, and turns what you confirm into a normal `Baseline` spec. It deliberately
+does not document a whole repository in one go: you pick the capabilities worth
+reconstructing, the rest waits on a worklist at no cost. Why that restraint matters:
+[Adopting an Existing Codebase](Adopting-an-Existing-Codebase#reverse-specification).
 
 ### Can I add my own commands?
 
