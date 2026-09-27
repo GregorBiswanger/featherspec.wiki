@@ -67,6 +67,24 @@ reads the spec cold, with no conversation history, and that is its only real adv
 deliberately **lists** problems instead of resolving them: a model asked to resolve an ambiguity
 resolves it silently with whatever is statistically plausible.
 
+### Why does `/sdd-compile` read the code when the tests are green?
+
+Because a green test proves that the code does what the *test* says — not what the *spec* says.
+When an agent writes code and test together, the test confirms the code; if the rounding rule
+was implemented the wrong way round, the test expects the wrong value and passes. Since 1.9.0
+the readiness brief therefore reads the code each traceability row names against the criterion's
+wording and runs the cases the spec itself states — its examples, its edge cases, the boundaries
+its rules name. A stated case the code fails marks the criterion pending, with the command and
+its output as the counterexample. Only stated cases count: inputs the spec never mentions are
+findings, never verdict material, so the same code gets the same verdict on every run.
+
+This is not a separate review command on purpose. The check applies to every spec, every time,
+so it belongs in the gate everyone already runs before `done/` — an optional command gets
+skipped, a gate does not. It is also compile's own question, asked of the code instead of the
+tests: is the evidence valid? Generic code review — smells, style, structure — stays with the
+review tools your assistant already ships; what FeatherSpec adds is what only FeatherSpec can:
+the spec.
+
 ### Does the assistant follow this automatically, or do I have to type commands?
 
 Both. The constitution in `AGENTS.md` is loaded in every session, so the spec-first behaviour,

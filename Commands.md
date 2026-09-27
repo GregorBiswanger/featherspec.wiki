@@ -11,7 +11,7 @@ through a one-line loader in `.github/prompts/`.
 | [`/sdd-specify`](#sdd-specify) | Adaptive product-owner interview → lean spec with testable acceptance criteria |
 | [`/sdd-clarify`](#sdd-clarify) | Adversarial pass over a spec: contradictions, ambiguity, untestable criteria, implementation posing as intent, missing failure modes |
 | [`/sdd-plan`](#sdd-plan) | Spec → persisted baby-step plan file (research, resume, impact analysis) |
-| [`/sdd-compile`](#sdd-compile) | Readiness check: verdict, evidence per acceptance criterion, tests, docs sync |
+| [`/sdd-compile`](#sdd-compile) | Readiness check: verdict, evidence and spec fidelity per acceptance criterion, tests, rule check, docs sync |
 | [`/sdd-architecture-update`](#sdd-architecture-update) | Detect drift, update snapshot + Memory Bank (confirmation gate) |
 | [`/sdd-architecture-scan`](#sdd-architecture-scan) | Deep, resumable analysis of an existing codebase → fingerprint and knowledge records (first run and refresh) |
 | [`/sdd-reverse-specify`](#sdd-reverse-specify) | Existing code, tests or plan → evidence → human validation → `Baseline` spec (brownfield, code-first) |
@@ -392,10 +392,16 @@ spec's `**Plan:**` line names — `AGENTS.md` and `activeContext.md`, then repor
 - **Current goal** — from the spec
 - **Constraints** — from `AGENTS.md` and the spec
 - **Architecture snapshot highlights** — the relevant parts
-- **Acceptance criteria** — each one marked satisfied or pending, **with evidence**
+- **Acceptance criteria** — each one marked satisfied or pending, **with evidence** — and,
+  since 1.9.0, read against the criterion's own wording (see below)
 - **Plan state** — open vs. finished steps, whether the traceability table names real code paths
   and a test per criterion, any criterion no step covers, any finished step whose `Verified:`
   field is empty
+- **Scope check** — every new or changed test mapped to a criterion or marked `scaffolding`, and
+  since 1.9.0 any behaviour in the diff that no criterion and no plan step ordered
+- **Rule check** *(since 1.9.0)* — the diff against the Non-negotiables and your *Style & Output
+  Preferences* bullets, each breach quoting the rule; findings, never verdict, and "none" is a
+  real answer
 - **Do / Don't** — including your *Style & Output Preferences*
 - **Docs sync** — `activeContext.md`'s `Last updated` line against your newest commit; do spec
   and plan statuses match what it just read; and are there stray copies in `.specs/` — a spec
@@ -426,6 +432,20 @@ criterion with no machine artifact behind it is `pending`, with one exception: a
 plan itself declared as `manual:` counts once recorded as `manual: <who> checked <what>,
 <date>` — that is what fills the `(manual items: n)` verdict form. An undeclared hand-check
 stays `pending`.
+
+**A green test is not the last word (since 1.9.0).** A passing test proves that the code does
+what the *test* says — not what the *spec* says, and an agent that wrote code and test together
+made the test agree with the code. So the brief also reads the code each traceability row names
+against the criterion's wording and runs the cases the spec itself states: its Given/When/Then
+examples, the edge and problem cases of its catalogue, the boundaries its business rules name. A
+stated case the code fails, shown as a command plus its output, makes that criterion `pending` —
+its test proved the test, not the criterion. The source of a counterexample is bounded on
+purpose: anything the spec does not state — exploratory inputs, magnitudes, encodings — is a
+finding, never verdict material, so the verdict stays a function of the spec's text and the code
+and a re-run on unchanged code returns it unchanged. In the release QA this is what separated
+1.8.0 from 1.9.0: a half-down rounding defect whose tests had been bent to match was certified
+`READY` by 1.8.0 and returns `NOT READY` on 1.9.0, with the spec's own `10.10 @ 5 %` example as
+the counterexample.
 
 **The suite runs unless you decline**, and the verdict is `NOT READY — unverified` whenever it
 did not, however good the criteria look. It also **re-derives from the repository** rather than

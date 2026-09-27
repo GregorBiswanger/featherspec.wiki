@@ -241,6 +241,15 @@ code does — that is the code describing itself through the thing that wrote it
 shows prose instead of an artifact, it should say `pending`, and if it says `satisfied` anyway,
 you have found something worth discussing in the retro.
 
+Green tests are not the end of the check either. Since 1.9.0 the brief reads the code against
+each criterion's wording and runs the cases the spec itself states — the `10.10 @ 5 %` example
+under the rounding rule, the "0 people" problem case, the boundaries the business rules name. A
+stated case the code fails marks the criterion pending, whatever the test says. Want to see it
+bite? Flip the rounding to round half *down*, make the test expect the new value, and run
+`/sdd-compile` again: the suite is green and the verdict is `NOT READY`, with the spec's own
+example as the counterexample. That is the difference between a test that proves the criterion
+and a test that proves itself.
+
 The Dev says out loud: **"Implementation done, tests green."** Keyboard back to the PO.
 
 ## Part 4 · Acceptance — PO only
@@ -315,7 +324,7 @@ The spec stays as a versioned living document — the basis for the next iterati
 | Start | Dev | `/sdd-lifecycle` | pair → `active/`, spec `In Progress` — the start signal covers it |
 | Implement | Dev | `Implement T-001.` | code step by step, `Verified:` filled, plan kept current |
 | Verify | Dev | `node --test` | tests green, app runs |
-| Compile | Dev | `/sdd-compile` | verdict + evidence per criterion, swap seats |
+| Compile | Dev | `/sdd-compile` | verdict + evidence + spec fidelity per criterion, swap seats |
 | Accept | PO | `curl` against the criteria | check against your own acceptance criteria |
 | Close | PO | `/sdd-lifecycle` | spec → `done/`, plan frozen into `plan-archive/`, iteration finished |
 
