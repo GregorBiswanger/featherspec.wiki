@@ -85,7 +85,7 @@ see [Troubleshooting](Troubleshooting).
 
 `AGENTS.md`, `.github/prompts` and `.github/agents` are default locations in VS Code, so a
 fresh clone works as-is. The rules under `.claude/rules` are the one thing VS Code cannot read
-as instruction files, so seven thin loaders in `.github/instructions/` point at them — the rules
+as instruction files, so eight thin loaders in `.github/instructions/` point at them — the rules
 themselves stay single-source. The shipped `.vscode/settings.json` restates it all explicitly
 so the setup survives a changed default:
 
@@ -102,8 +102,8 @@ so the setup survives a changed default:
 
 `chat.useClaudeMdFile` is deliberately **off**: Copilot reads `AGENTS.md` natively, so the
 one-line import file would be redundant for it. `.claude/agents` is off too: that folder holds
-the deep scan's scout in Claude dialect, and VS Code reading it would surface a duplicate
-scout with an unrestricted tool set — its VS Code twin lives in `.github/agents/`.
+the scouts and the parallel worker in Claude dialect, and VS Code reading it would surface
+duplicates with an unrestricted tool set — their VS Code twins live in `.github/agents/`.
 `github.copilot.chat.tools.memory.enabled: false` is the Copilot counterpart of
 `autoMemoryEnabled: false` — one visible Memory Bank, no invisible local one. See
 [Interop Matrix](Interop-Matrix).

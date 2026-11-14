@@ -10,7 +10,7 @@ single files that both tools read. Only genuinely tool-specific things stay sepa
 | --- | --- | --- | --- |
 | `AGENTS.md` (constitution) | via `@AGENTS.md` import in `CLAUDE.md` | native, [`chat.useAgentsMdFile`][settings reference] (default on) | the single source of truth for both |
 | `CLAUDE.md` | native | native, `chat.useClaudeMdFile` (default on) — **off** here on purpose | we point Copilot straight at `AGENTS.md`, so the one-line import file is redundant for it |
-| `.claude/rules/*.md` (`paths:`) | native, loads when a matching file is read | not read directly — reached through seven thin loaders in `.github/instructions/` | VS Code cannot read instruction files from `.claude/rules`, whatever the [custom instructions] page once suggested. Each rule ships a `<name>.instructions.md` loader whose `applyTo:` mirrors the rule's `paths:` globs and whose body is one pointer at the `.claude/rules` file — the rules stay single-source, the loaders hold none of their own |
+| `.claude/rules/*.md` (`paths:`) | native, loads when a matching file is read | not read directly — reached through eight thin loaders in `.github/instructions/` | VS Code cannot read instruction files from `.claude/rules`, whatever the [custom instructions] page once suggested. Each rule ships a `<name>.instructions.md` loader whose `applyTo:` mirrors the rule's `paths:` globs and whose body is one pointer at the `.claude/rules` file — the rules stay single-source, the loaders hold none of their own |
 | `.claude/commands/<name>.md` (workflow body) | native, `/<name>` from the file name; `disable-model-invocation: true` keeps the description out of context | not read directly — reached through the `.github/prompts` loader below | the body is written once and both tools execute the same text |
 | `.github/prompts/<name>.prompt.md` (loader) | — (ignored) | native, `/<name>`; `.github/prompts` is the default location and the `.prompt.md` extension is required | a prompt file is user-invoked only, never offered to the model; each loader is a link to the body and holds no rules |
 | Web research from inside a workflow | native `WebSearch` (US-only) and `WebFetch` | built-in `#fetch` for a page, plus the `web` tool in agent mode | `/sdd-plan` asks for "your web search or fetch capability" rather than naming a tool, and requires the model to say so when none is available instead of guessing |
@@ -86,6 +86,9 @@ comma-separated `tools` string) and `.github/agents/sdd-scout.agent.md` (VS Code
 `tools` array plus `user-invocable: false`, so it never appears in the persona dropdown and is
 only reachable as a subagent). Both files carry an annotation naming the other; change them
 together. This pair is why the shipped settings turn `.claude/agents` off for VS Code.
+`sdd-reverse-scout` (1.8.0) and `sdd-implementer`, the [parallel worker](Parallel-Work)
+(1.10.0), ship as the same kind of pair; the implementer additionally needs the shell, so its
+tools are `Read, Grep, Glob, Edit, Write, Bash` and `['read', 'search', 'edit', 'execute']`.
 
 ## Sources
 

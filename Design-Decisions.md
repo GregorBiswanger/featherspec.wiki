@@ -55,7 +55,8 @@ now.
 ## One scout, two dialects
 
 *(Since 1.8.0 the same holds for `sdd-reverse-scout`, the evidence reader of
-`/sdd-reverse-specify` — two files, one body.)*
+`/sdd-reverse-specify`, and since 1.10.0 for `sdd-implementer`, the parallel worker — two files,
+one body each.)*
 
 The deep scan's `sdd-scout` agent must exist for both tools, and it is the one artifact where
 a single shared file is impossible: Claude Code wants `tools: Read, Grep, Glob, Write` — a
@@ -68,6 +69,34 @@ unlabelled deliberate duplication is indistinguishable from an accident, and the
 contributor deletes it. Because VS Code also reads Claude-format files from `.claude/agents/`,
 the shipped settings turn that location off — otherwise it would surface a second scout whose
 Claude-dialect tool string VS Code cannot restrict.
+
+## One writer per plan
+
+*(Since 1.10.0.)* Several agents on one plan is a coordination problem, and the usual answers
+are a server, a lock file or a message bus. FeatherSpec has none of them, because a template
+cannot run one — and does not need one. Conflicts on shared state disappear when the shared
+state has exactly one writer: the main session alone edits the plan, `activeContext.md` and
+git history; a worker writes its own step's files and one small return note under a name
+nobody else uses. Integration is then a check, not a merge — the main session re-runs each
+`Verify:` and the quality gates on the combined tree before it ticks anything. The protocol
+is files in the repository, which is why it works across tools, models and worktrees without
+either side knowing the other exists. How to use it: [Parallel Work](Parallel-Work).
+
+## Why bookkeeping waits for the stage end
+
+*(Since 1.10.0.)* Until 1.9.0 every finished step triggered up to four edits — the tick, the
+traceability row, the handoff, `activeContext.md`. A measurement of the implementation phase
+showed that this bookkeeping, not the quality gates and not the step count as such, was what
+made working through a plan slow. Two changes followed. Steps became behaviour slices of
+typically three to five criteria instead of one or two. And a finished step costs exactly one
+edit: its checkbox with the `Verified:` result. Everything else is brought level when a stage
+ends, a blocker appears, or "done" is about to be reported. What did not move: the stop after
+every step, the quality gate before every tick, the recorded run behind every tick, the TDD
+stop. On the benchmark task, with the whole plan requested in one go, the implementation phase
+took about 30 % less time — a median of 204 s against 294 s for 1.9.0, three runs each, one
+model, a small JavaScript feature — with the same hidden acceptance tests passing. The tick
+is the durable per-step record; the rest was the same information written
+four times.
 
 ## One action, one autonomy level
 

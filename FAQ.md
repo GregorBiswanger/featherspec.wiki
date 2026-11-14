@@ -67,6 +67,16 @@ reads the spec cold, with no conversation history, and that is its only real adv
 deliberately **lists** problems instead of resolving them: a model asked to resolve an ambiguity
 resolves it silently with whatever is statistically plausible.
 
+### If `/sdd-clarify` must not resolve anything, why does it offer a walkthrough?
+
+Because the two happen in order, and the second is yours. The lists are finished before a
+single option is shown, so nothing can be hidden by being answered. Only then, and only on your
+yes, does it go through the findings one at a time — with options, and with a recommendation
+only where the spec, the constitution, the Memory Bank or the code supports one. You decide
+each; what you skip stays open in the spec's *Open points*; nothing you did not confirm is
+written. The failure the command guards against is *silent* resolution — a decision you made
+out loud is the opposite.
+
 ### Why does `/sdd-compile` read the code when the tests are green?
 
 Because a green test proves that the code does what the *test* says — not what the *spec* says.
@@ -122,11 +132,37 @@ reconstructing, the rest waits on a worklist at no cost. Why that restraint matt
 Yes — two Markdown files, no registration. See
 [Extending FeatherSpec](Extending-FeatherSpec#add-a-command).
 
+### Working through a plan used to take forever. What changed in 1.10.0?
+
+Two things, both in the bookkeeping. Steps are now behaviour slices of typically three to five
+acceptance criteria instead of one or two, so a feature has five steps where it had eleven. And
+a finished step costs one edit — its checkbox with the `Verified:` result; traceability,
+handoff and `activeContext.md` follow in one pass when a stage ends. On our benchmark feature
+the implementation phase took about 30 % less time (median 204 s against 294 s; three runs
+each, one model, a small project), with the same hidden acceptance tests passing. Nothing was removed from the checks: the quality gate before every tick, the
+recorded run behind every tick and the TDD stop are where they were. Existing plans keep working; a plan
+without a `## Stages` section treats every step as its own stage.
+
+### Can several agents work on the same plan?
+
+Yes, since 1.10.0 — subagents in your tool, a second session, another tool or model, a git
+worktree — and without any server. `/sdd-plan` marks independent steps with `‖` on its own; the main session
+stays the only writer of the plan, the dashboard and git, and each worker hands back one small
+return note. It pays for large, separate slices, not for a small feature.
+[Parallel Work](Parallel-Work) has the steps for each tool.
+
 ### Do I have to link specs to a tracker?
 
 No. `/sdd-setup` asks once, `none` is the default, and with `none` you never see a ticket
 question, a ticket line or a tracker mention — the feature costs one line in `AGENTS.md`. Teams
 with Jira or GitHub Issues switch it on with a single answer: [Issue Tracker Link](Issue-Tracker-Link).
+
+### What if someone moves the ticket on the board?
+
+Since 1.10.0 that is noticed instead of overwritten. `/sdd-lifecycle` reads the ticket before
+it writes; `/sdd-overview` offers to compare all linked tickets. A difference is named and you
+decide — the board never moves a spec by itself, because a ticket marked "Done" says nothing
+about acceptance criteria. Details: [Issue Tracker Link](Issue-Tracker-Link#drift-the-board-moved-without-the-spec).
 
 ### Why does FeatherSpec not ship Jira or GitHub API knowledge?
 

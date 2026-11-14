@@ -170,6 +170,42 @@ by design. With `github` or `jira`, check that your tracker's access is connecte
 (`gh auth status`, or the MCP server under `/mcp` in Claude Code and in the Extensions view in
 VS Code). Setup per platform: [Issue Tracker Link](Issue-Tracker-Link).
 
+Still nothing, although you set a tracker? Look at the key itself. A misspelled key —
+`IssueTrackr: jira` — is not an error: the commands find no `IssueTracker` and behave as if it
+were `none`. Since 1.10.0 `/sdd-overview` names such a key and the one it resembles;
+`/sdd-setup` proposes the fix.
+
+## The assistant never offers parallel work
+
+It asks once, when the plan has a stage joined with `‖`. `/sdd-plan` looks for such stages in
+every plan and closes `## Stages` with what it found — `No parallel stage:` and the reason
+when there is none. Expected one? Say *"cut it for parallel work"* when you run `/sdd-plan`;
+if the plan still comes back sequential, the slices share files or build on each other, and
+in sequence is the right call. In a tool without subagents the *subagents* answer falls back
+to working in sequence. More: [Parallel Work](Parallel-Work).
+
+## A command answers in the wrong language or reports settings that are not in `AGENTS.md`
+
+The session was opened before `/sdd-setup` finished and still holds the `AGENTS.md` it started
+with. Start a new session — in VS Code a new session, not another chat inside the old one.
+
+## A return note is lying in `.memory-bank/`
+
+A file named `activeContext.<spec>-<step>.md` is the result of a parallel worker that the main
+session has not integrated yet — typically because the session ended first. Do not delete it
+and do not tick the plan by hand: start a session with `/sdd-plan`. It integrates leftover
+notes before anything else — re-runs the step's `Verify:`, ticks the step, deletes the note.
+`/sdd-lifecycle` will not move a spec to `done/` while one is left.
+
+## A subagent in VS Code cannot be started
+
+The parallel worker and the scouts are started by the main agent through VS Code's subagent
+tool. In a session on the Copilot harness (Agents window, Copilot CLI) delegation is built
+in. In the classic Local chat agent, open the tools picker and check that the `agent`
+(`runSubagent`) tool is enabled, and that you are in Agent mode with the SpecDrivenAgent
+persona. `sdd-implementer` not appearing in the agent picker is intended — it is a worker,
+not a persona.
+
 ## `/sdd-reverse-specify` reads everything itself instead of sending scouts
 
 The command delegates code reading to the `sdd-reverse-scout` agent when the tool can run

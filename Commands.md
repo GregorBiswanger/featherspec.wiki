@@ -9,13 +9,13 @@ through a one-line loader in `.github/prompts/`.
 | [`/sdd-overview`](#sdd-overview) | Workflow overview, current spec status, command list |
 | [`/sdd-setup`](#sdd-setup) | Onboarding wizard: `DocLanguage`, Memory Bank, architecture snapshot, working agreements (quality gate, TDD working mode), issue tracker |
 | [`/sdd-specify`](#sdd-specify) | Adaptive product-owner interview → lean spec with testable acceptance criteria |
-| [`/sdd-clarify`](#sdd-clarify) | Adversarial pass over a spec: contradictions, ambiguity, untestable criteria, implementation posing as intent, missing failure modes |
+| [`/sdd-clarify`](#sdd-clarify) | Adversarial pass over a spec: contradictions, ambiguity, untestable criteria, implementation posing as intent, missing failure modes; then an optional guided walkthrough of the findings |
 | [`/sdd-plan`](#sdd-plan) | Spec → persisted baby-step plan file (research, resume, impact analysis) |
 | [`/sdd-compile`](#sdd-compile) | Readiness check: verdict, evidence and spec fidelity per acceptance criterion, tests, rule check, docs sync |
 | [`/sdd-architecture-update`](#sdd-architecture-update) | Detect drift, update snapshot + Memory Bank (confirmation gate) |
 | [`/sdd-architecture-scan`](#sdd-architecture-scan) | Deep, resumable analysis of an existing codebase → fingerprint and knowledge records (first run and refresh) |
 | [`/sdd-reverse-specify`](#sdd-reverse-specify) | Existing code, tests or plan → evidence → human validation → `Baseline` spec (brownfield, code-first) |
-| [`/sdd-lifecycle`](#sdd-lifecycle) | Spec status, moves between `backlog/`, `active/`, `done/`, plan archiving at completion |
+| [`/sdd-lifecycle`](#sdd-lifecycle) | Spec status, moves between `backlog/`, `active/`, `done/`, plan archiving at completion, ticket sync if linked |
 | [`/sdd-style-update`](#sdd-style-update) | Capture coding style preferences into `AGENTS.md` |
 | [`/sdd-featherspec-update`](#sdd-featherspec-update) | Template version check + safe update from a newer release (customizations preserved) |
 | [`/sdd-clean`](#sdd-clean) | Context cleanup: dedupe and compact the persistent markdown safely, with a token report |
@@ -84,7 +84,19 @@ current state:
 
 - the `DocLanguage` value from `AGENTS.md`
 - which specs sit in `.specs/backlog/`, `.specs/active/` and `.specs/done/`
+- return notes in `.memory-bank/` — [parallel work](Parallel-Work) that came back and is not
+  integrated yet (since 1.10.0)
 - whether the working tree is clean (`git status --short`)
+
+Since 1.10.0 it also catches two silent failures. **A misspelled settings key:** a key in the
+`AGENTS.md` settings block that FeatherSpec does not know — `IssueTrackr` instead of
+`IssueTracker` — is named together with the key it resembles, because until it is fixed the
+setting it was meant for quietly runs on its default. **Ticket drift:** when specs carry a
+`**Ticket:**` line, the report ends with one offer — *Compare the N tickets with the tracker?
+(read-only, network)* — and on a yes shows one line per ticket whose state differs from the
+spec's (`spec: In Progress · tracker: Done`). Matching tickets get no line. It asks instead of
+just reading, because a network command is Ask-first in the constitution. More:
+[Issue Tracker Link](Issue-Tracker-Link#drift-the-board-moved-without-the-spec).
 
 While listing the specs it **warns** about the debris a lifecycle move can leave behind: the
 same filename in more than one lifecycle folder; a `.plan.md` in `backlog/` or `active/` with
@@ -115,6 +127,12 @@ the choice comes the orientation — what SDD is, the operating protocol, the co
 entirely in `DocLanguage`, so nobody gets an English lecture in a German project. A re-run
 confirms the stored language in one line instead of re-asking: a re-run tunes, it does not
 re-onboard.
+
+**Then it checks the settings block (since 1.10.0).** A key FeatherSpec does not know — a typo
+like `IssueTrackr`, a leftover from a hand edit — is named before the wizard writes anything
+else: *"`IssueTrackr` is not a FeatherSpec setting — did you mean `IssueTracker`?"* It proposes
+rename, remove or keep, and fixes nothing unasked. Why it matters: a misspelled key is not an
+error, it is a setting that silently runs on its default.
 
 **Step 1 asks what kind of repository this is.** It counts the source files outside the
 template's own folders, states its guess, then asks: *"Is this a new project, or existing
@@ -266,7 +284,7 @@ nothing, a failure lands as `Ticket: pending — <reason>` in *Open points*.
 **Argument hint:** `[path to spec]`
 
 The adversarial pass. It reads a finished spec **as a stranger would** — no conversation
-history, no benefit of the doubt — and returns six lists:
+history, no benefit of the doubt — and returns six lists, one or two lines per finding:
 
 1. **Contradictions** — two statements that cannot both hold. It looks hardest between sections
    nobody reads together: a business rule against an acceptance criterion, an out-of-scope entry
@@ -283,18 +301,37 @@ history, no benefit of the doubt — and returns six lists:
    it", assumptions that are really undecided requirements, out-of-scope entries missing their
    "— because" reason.
 
-It **lists, it does not resolve.** That is the entire design. A model asked to resolve an
-ambiguity resolves it silently with whatever is statistically plausible — which is the failure
-this command exists to catch, not to reproduce. It ends with a single question: the item whose
-being wrong would cost the most. One question, because a catalogue gets skimmed and answered in
-bulk, which is the same as not asking.
+It **lists first and resolves only with you.** That is the entire design. A model asked to
+resolve an ambiguity resolves it silently with whatever is statistically plausible — which is
+the failure this command exists to catch, not to reproduce. So while it lists it proposes
+nothing. Below the lists it gives the count — *"9 findings, 5 block planning"*; a finding
+blocks when a plan written from the spec as it stands would have to guess — and says plainly
+whether the spec is safe to plan from.
+
+**The walkthrough (since 1.10.0).** With findings on the table it ends with one offer — a pick
+list where your tool has one: go through them one at a time. Say yes and each message is one finding — `Question 2 of 9`, the
+quote, what goes wrong if it stays open, and two to four options that lead to different
+outcomes. One option is marked **recommended** only when the spec, `AGENTS.md`, the Memory Bank
+or the code supports it, and the support is named; where nothing does, it says so instead of
+recommending what merely sounds plausible. You pick a letter, answer in your own words (it
+reads your answer back before it counts), skip the finding, or stop. Blocking findings come
+first; once they are settled it asks once whether to go on with the rest or park them.
+
+When you are through — or stop — the confirmed decisions are written into the spec in one
+pass, by the conventions of `/sdd-specify`'s revise mode: same file, affected sections only,
+`AC-` IDs stable. Each decision is written at the precision you confirmed it — a number or a
+new criterion your chosen option did not state goes to *Open points*, not into the spec.
+Everything skipped or not reached lands there too, as an open question. Nothing you did not
+confirm enters the spec. No findings, no offer. And the two older ways out remain: ask
+for the details of any finding, or have all findings appended to *Open points* as they are.
 
 **Why a separate command and not a better interview.** The context that produced an ambiguity is
 structurally the worst placed to find it. `/sdd-specify` checking its own output is a reviewer
 grading its own homework; `/sdd-clarify` starts cold, and that is its only real advantage. It
 does not read the plan either — a plan that already resolved an ambiguity would hide it.
 
-It never edits the spec. Unresolved items belong in *Open points*, and that call is yours.
+Without your yes it never edits the spec. Unresolved items belong in *Open points*, and that
+call is yours.
 
 ---
 
@@ -339,12 +376,16 @@ planning context. Only when no web tool exists at all — or you decline the bat
 mark the affected steps as assumptions, and it hands you ready-made search queries so the
 knowledge can still be pulled in.
 
-**Baby steps** have a fixed shape: one concern each, small enough to read in one diff, ordered
+**Baby steps** have a fixed shape: one behaviour slice each — the test and the code for the
+criteria the same tests decide, typically three to five — small enough to read in one diff, ordered
 so the repo keeps working after every step, tied to the acceptance criteria they serve — and
 every one carries a `Verify:` line that is a **command whose output decides it**. Where no
 machine check exists, it reads `manual: <what a person looks at>` plus the reason. If a step has
 no verifiable outcome at all, it is too big and gets split. Rule of thumb for size: a step
-covers one or two acceptance criteria — one covering more than three is a split candidate.
+covering one or two acceptance criteria with a few lines of code is a merge candidate, one
+covering more than six a split candidate. Steps are grouped into **stages** — a few steps that
+need no human decision in between; independent steps are joined with `‖` — the planner looks
+for them in every plan and says under `## Stages` which stages may run in parallel, or why none.
 
 **Then you read it.** The command names the plan, its step count and its riskiest step, and asks
 which steps look wrong before anything is implemented. This is not politeness: under the leverage
@@ -361,10 +402,17 @@ says so.
 
 **Mode B** reads the plan first, checks `Current step` and `Session handoff` against
 `git status --short` and the real code, and reports in three lines: what is done, what is next,
-what blocks it. After each finished step it updates the plan **in the same change set** as the
-code — fill `Verified:` with the command it ran and what came back, *then* tick the box, fill
-`Notes`, write real paths and the deciding test into the traceability table, move `Current step`.
-No recorded run, no tick.
+what blocks it. It then works **one step** and stops with a short report and a commit proposal;
+ask for the whole stage or the whole plan when it should run through. After each finished step
+it makes one edit, in the same change set as the code: tick the box and fill `Verified:` with
+the command it ran and what came back. No recorded run, no tick. Real paths and the deciding
+test in the traceability table, `Current step`, the handoff and `activeContext.md` follow when
+the stage ends (the plan groups its steps under `## Stages`), when work is blocked, and before
+anything is reported as done. A stop a working agreement asks for — the test review — is never
+skipped or collected in advance: the assistant shows the tests it wrote and waits for your yes. A
+stage whose steps are joined by `‖` may run in parallel: the assistant asks once per plan how,
+says what each way changes and recommends one — see
+[Specs & Plans](Specs-and-Plans#parallel-work-since-1100).
 
 **Mode C** is the impact analysis. It reads the traceability table **in reverse**: for every
 changed acceptance criterion it lists the steps and the code paths already built from it, and
@@ -383,7 +431,10 @@ it, linking the archived predecessor from its Research section. The archived pla
 
 **Argument hint:** `[path-to-spec.md] [runTests:true|false]`
 
-The readiness brief. It gathers `git status --short` and `git log --oneline -10`, reads the
+The readiness brief. You start it — the assistant never runs it on its own after the last
+step, it recommends it. It is strongest in a new session with a strong model from another
+model family than the one that implemented. It gathers `git status --short` and
+`git log --oneline -10`, reads the
 spec, its plan — the `.plan.md` sibling, or for a completed iteration the archive entry the
 spec's `**Plan:**` line names — `AGENTS.md` and `activeContext.md`, then reports:
 
@@ -674,6 +725,16 @@ on done and reopen on reactivation — never invented labels. One yes covers mov
 the network write stays behind the Ask-first gate; a failing tracker is recorded in *Open points*
 and never blocks the move.
 
+**Drift check (since 1.10.0).** Right after your yes and before anything moves, it reads the
+ticket's current state — the proposal says so, and your yes covers this read — and compares
+it with the transition it is about to make. The ticket is already in the target state: it
+says so and skips the redundant write and its comment. The ticket is *ahead* of the spec — "Done" on the board while the
+spec is still `In Progress` or `Draft`: it names that and asks again before going on. The
+board is a hint, never evidence; a move into `done/` stays gated on `/sdd-compile`. The ticket
+was reopened: the normal transition runs and the reactivation proposal is offered. The tracker
+cannot be read: drift is unknown and the move proceeds as before. A divergence is named, never
+silently overwritten. More: [Issue Tracker Link](Issue-Tracker-Link#drift-the-board-moved-without-the-spec).
+
 **The safety rules it enforces:**
 
 - **No duplicates.** A spec exists in exactly one lifecycle folder. Moving means writing to the
@@ -701,7 +762,8 @@ and never blocks the move.
   `Draft | In Progress | Implemented | Deprecated | Baseline`;
   a plan uses `Not started | In Progress | Blocked | Done`. One never overwrites the other.
 - **Before `done/`:** the plan is checked too — every step ticked **and its `Verified:` field
-  filled**, the traceability table filled with real code paths and a test per criterion. It asks
+  filled**, the traceability table filled with real code paths and a test per criterion, and no
+  [return note](Parallel-Work) left unintegrated. It asks
   for the evidence: a `/sdd-compile` brief with a `READY` verdict (the `READY (manual items: n)`
   form counts), or the `Verified:` lines themselves. Ticked boxes with no recorded run are not
   evidence; it names the criteria that lack it and stops. If steps are still open, it says so
@@ -773,6 +835,10 @@ then previews everything before anything is written. Conflicts are asked, never 
 (keep mine · take template · merge · review manually · rename mine), a backup branch
 `featherspec-backup/pre-<target>` is your rollback, and the version stamp moves **last**, so
 an interrupted run resumes cleanly from its files.
+
+Since 1.10.0 it also names a key in your settings block that the target release does not
+declare — a typo, a key a release renamed, a hand-edit leftover — together with the key it
+resembles, and asks: rename, remove, or keep. It never fixes or drops one in silence.
 
 After an update that added prompt files, **VS Code needs a full restart** to discover them
 (Claude Code does not). Full walkthrough: [Updating & Versioning](Updating-and-Versioning).

@@ -107,6 +107,10 @@ than automatic.
   your style preferences, your `architecture:` snapshot and your own command-table rows.
 - Write a conflict marker into live wiring, or move the version stamp before validation
   passed.
+- Carry or drop an unknown settings key in silence (since 1.10.0). A key in your settings
+  block that the target release does not declare — a typo like `IssueTrackr`, a key a release
+  renamed, a hand-edit leftover — is named with the key it resembles, and you choose: rename,
+  remove, or keep.
 
 For the design reasoning — why fetched trees instead of a manifest, why the stamp lives in
 `AGENTS.md`, why tags never move — see [Design Decisions](Design-Decisions). For cutting a

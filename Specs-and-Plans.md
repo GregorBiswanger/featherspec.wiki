@@ -239,21 +239,27 @@ final step runs them all>
 
 - [Title](https://example.org/doc) — what it settled, retrieved <date>
 
+## Stages
+
+1. T-001 → T-002 — <what this stage delivers>
+2. T-003 ‖ T-004 — independent: separate files
+3. T-005 — docs sync and final gates
+
 ## Steps
 
 ### T-001 — <short imperative title>
 
-- [ ] **Covers:** AC-001, AC-002
+- **Covers:** AC-001, AC-002
 - **Do:** what changes, in which files or modules
 - **Verify:** the command whose output decides this step (or `manual: …` plus the reason)
-- **Verified:** _(empty until it was actually run: date · command · result)_
-- **Notes:** _(filled while implementing: deviations, findings)_
+- [ ] **Verified (T-001):** —
+- **Notes:** —
 
 ## Traceability
 
 | Acceptance criterion | Steps | Code / files | Test | State |
 | --- | --- | --- | --- | --- |
-| AC-001 | T-001, T-004 | _(filled when the step lands)_ | _(the test that fails without the code)_ | open |
+| AC-001 | T-001, T-004 | — | — | open |
 
 ## Session handoff
 
@@ -268,8 +274,11 @@ the spec's vocabulary and one never overwrites the other.
 
 ### What makes a step a baby step
 
-- **One concern** — a schema change, one endpoint, one component, one test suite.
-- **Small enough** to finish in one sitting and read in one diff.
+- **One behaviour slice** — the test and the code for the criteria the same tests decide,
+  typically three to five. Never split by layer or file: a stub, a type or a test without its
+  code is not a step. Every step costs a full red-green cycle; evidence is recorded per
+  criterion, so a thinner slice buys no extra proof.
+- **Small enough** to finish in one sitting and read in one diff — about 150 changed lines.
 - **Verifiable** — every step carries a `Verify:` line that is a **command whose output decides
   it**. Only where the domain genuinely has no machine check — visual layout, wording, a
   third-party sandbox — write `manual: <what a person looks at>` and say why no command can
@@ -279,17 +288,34 @@ the spec's vocabulary and one never overwrites the other.
   verification. This is the one rule that stops a plan becoming a list of good intentions.
 - **Ordered so the repo keeps working** after every step; risky or blocking parts come first.
 - **Tied to the spec** — each step names the acceptance criteria it serves, every criterion is
-  covered by at least one step, and pure scaffolding steps say so explicitly.
+  covered by at least one step. Docs sync and the final gate run form one closing step.
+
+### Stages (since 1.10.0)
+
+A **stage** is a run of steps that need no human decision in between. Work still stops after
+every step; the stage end is the checkpoint where plan and Memory Bank are brought level, and
+what you can ask for in one go.
+`→` joins steps that build on each other; `‖` joins steps that are independent — separate
+files (each carries a `Files:` line), separate test files, a shared registration file in its
+own step before or after them, and each step's check passing without the other. `/sdd-plan`
+looks for such pairs in every plan and closes the stage list with what it found
+(`Parallel: stage 2.` or `No parallel stage: …`). A `‖` stage may run in parallel; see
+[Parallel work](#parallel-work-since-1100). A plan written before 1.10 has no `## Stages`:
+every step is its own stage and it is finished as written.
 
 ### Two duties that are not optional
 
-**Keep it current in the same change set as the code.** The moment a step's state changes: fill
-`Verified:`, tick the checkbox, fill `Notes`, move `Current step`, refresh `Last updated`,
-rewrite `Session handoff`. A new session must be able to resume from the plan alone. A plan that
-quietly drifts from the code is worse than no plan.
+**Per finished step, one edit — in the same change set as the code.** Tick the box and fill
+`Verified:`; the checkbox sits on the `Verified` line and carries the step ID, so this is a
+single unambiguous edit. `Notes` only when the step deviated. That edit is the durable record
+of progress. Everything else — `Current step`, `Last updated`, `Session handoff`, the
+traceability rows — is brought level **when work stops**: a stage ends, work is blocked, or
+something is about to be reported as done. After an interrupted session the ticks and the code
+lead, and the next session brings the rest level first. A plan that quietly drifts from the
+code is worse than no plan.
 
 **Keep traceability honest.** Fill the table with **real paths** (`src/auth/login.ts`, or
-`file:symbol`) as soon as a step lands — never a path that does not exist yet; that is what
+`file:symbol`) when the stage ends — never a path that does not exist yet; that is what
 `Do:` is for. Name the test that decides each criterion in the `Test` column. `State` moves
 `open → built → verified`, and reaches `verified` only on a recorded run — `built` means the
 code exists and nothing has proved it works. If no test can decide a criterion, write
@@ -326,3 +352,20 @@ The lifecycle policy — folder meanings, status vocabularies, the move procedur
 
 See [Design Decisions](Design-Decisions#the-documented-exceptions) for why `/sdd-specify`,
 `/sdd-plan` and `/sdd-lifecycle` each restate a small set of essentials inline.
+
+## Parallel work (since 1.10.0)
+
+Steps the plan joins with `‖` can be implemented at the same time — by subagents, by a second
+session, by another tool or model, or by an agent in a git worktree. No server coordinates
+this; one rule does:
+
+> The main session is the only writer of the plan, `activeContext.md` and git history. A worker
+> writes only its own step's files and one return note.
+
+In the plan that shows as three things: a `‖` line under `## Stages`, a `Files:` line on each
+of its steps naming every file the step may touch, and a test file per step. A worker's result
+comes back as `.memory-bank/activeContext.<spec number>-<step ID>.md`; the main session re-runs
+every check, ticks the steps and deletes the notes.
+
+The three ways to run a `‖` stage in each tool, worktrees and what to do when a worker is
+blocked: [Parallel Work](Parallel-Work).

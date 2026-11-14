@@ -19,6 +19,7 @@ the details you only need once you are actually using it.
 | [Getting Started](Getting-Started) | Install, open in either tool, verify what actually loaded |
 | [Hands-On Walkthrough](Hands-On-Walkthrough) | A full SDD cycle in ~45 minutes, PO and Dev in pairs |
 | [Commands](Commands) | Every `/sdd-*` command in detail |
+| [Parallel Work](Parallel-Work) | Subagents, a second session, another tool or a worktree on one plan — step by step |
 | [Issue Tracker Link](Issue-Tracker-Link) | Link specs to Jira or GitHub Issues — one answer, two offers, no tracker knowledge inside |
 | [Updating & Versioning](Updating-and-Versioning) | Check your version, update safely, what never gets touched |
 

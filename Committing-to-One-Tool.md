@@ -33,6 +33,7 @@ rules live. Merging the text into the loaders is simply the shorter path.
 | `.github/prompts/sdd-featherspec-update.prompt.md` | delete with the other loaders — the updater never resurrects it |
 | `.github/instructions/*.instructions.md` | delete — the rule loaders exist only for Copilot; the rules themselves stay in `.claude/rules/` |
 | `.github/agents/SpecDrivenAgent.agent.md` | delete, or port to `.claude/agents/` accepting the changed semantics (isolated subagent, not a persona) |
+| `.github/agents/sdd-scout.agent.md`, `sdd-reverse-scout.agent.md`, `sdd-implementer.agent.md` | delete — the VS Code twins of the scouts and the parallel worker; the Claude twins stay in `.claude/agents/` |
 | `.vscode/settings.json` | delete |
 | everything else | unchanged |
 

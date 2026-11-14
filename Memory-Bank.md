@@ -59,6 +59,15 @@ Numbered, concrete, immediately actionable steps.
 Current test/check status: done, pending, known issues.
 ```
 
+### One transient guest: return notes
+
+Since 1.10.0 a second kind of file may lie beside it for a short while:
+`activeContext.<spec number>-<step ID>.md`, at most 15 lines. It is the **return note** of a
+[parallel worker](Parallel-Work) — status, files, the `Verified` line. Workers never edit
+`activeContext.md` itself; the main session reads their notes, integrates them and deletes
+them. A return note that is still there means parallel work came back and is not integrated
+yet; `/sdd-overview` reports it.
+
 ### Update by replacement, not accumulation
 
 The size rule holds because the file is written by replacement, not by appending:
@@ -159,6 +168,11 @@ gains trust by having been stored.
 
 The constitution requires the assistant to update these files *in the same change set* as the
 code whenever it notices — or causes — architecture-relevant drift.
+
+`activeContext.md` follows the plan's rhythm (since 1.10.0): it is refreshed **whenever plan
+work stops** — a stage ends, a blocker appears, or "done" is about to be reported — not after
+every single step. The tick in the plan is the per-step record; the dashboard is brought level
+in one pass with the traceability rows and the handoff.
 
 **Triggers:** new, removed or moved **source** modules and projects · new top-level folders ·
 new or changed entrypoints · build and deploy pipeline changes · boundary changes between

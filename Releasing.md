@@ -40,7 +40,7 @@ The ledger operations decide the bump — not diff size, not marketing:
 | Bump | When | 10-second test |
 | --- | --- | --- |
 | **MAJOR** | Derived projects need a conscious migration: wiring files move/rename/delete, a command changes its invocation contract, a user-held document schema is invalidated, a slot-bearing `AGENTS.md` anchor moves | the entry carries `renames:`, `deletes:`, or invalidating `data-notes:` |
-| **MINOR** | Additive capability that merges around preserved user slots: new commands, rules, agents, folders, constitution sections; guarded `slot-edits:` | only `adds:`, additive `section-renames:`, `key-migrations:`, `slot-edits:` |
+| **MINOR** | Additive capability that merges around preserved user slots: new commands, rules, agents, folders, constitution sections; guarded `slot-edits:` | only `adds:`, additive `section-renames:`, `key-migrations:`, `slot-edits:`, `semantic-flips:` that leave existing documents valid |
 | **PATCH** | Wording and docs fixes; in-place overwrite; no new surface, no gate-semantics shift | `- none` beyond content refresh |
 
 Marketing lives in the release *title* ("FeatherSpec 1.2 — Versioned & Updatable"), never in
@@ -58,7 +58,7 @@ the number.
    section (Keep-a-Changelog, plus the compare link at the bottom).
 3. **Mechanical self-check.** Stamp equals the intended tag · ledger entry present · every
    new command is complete (body + loader + `AGENTS.md` table row + frontmatter mirrored
-   across all three) · scout twin bodies byte-identical · `AGENTS.md` under its line target ·
+   across all three) · agent twin bodies byte-identical per pair · `AGENTS.md` under its line target ·
    no content relies on trailing whitespace · wiki impact list drafted (step 6).
 4. **Tag locally, then rehearse.** `git tag -a vX.Y.Z -m "FeatherSpec X.Y.Z — <title>"` on
    the release commit. **Rehearsal — mandatory when the entry carries structural ops**

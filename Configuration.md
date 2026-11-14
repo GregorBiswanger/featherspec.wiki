@@ -31,6 +31,19 @@ FeatherSpecVersion: 1.2.0 # managed by /sdd-featherspec-update; do not edit by h
 before 1.2.0 carry no stamp — the version is then estimated from feature probes. See
 [Updating & Versioning](Updating-and-Versioning).
 
+## Unknown keys in the settings block
+
+The managed block holds exactly three keys: `DocLanguage`, `FeatherSpecVersion` and
+`IssueTracker`. Since 1.10.0 a key that is not one of them — `IssueTrackr`, a key a release
+renamed, a leftover from a hand edit — is **named instead of ignored**: `/sdd-overview` reports
+it, `/sdd-setup` and `/sdd-featherspec-update` propose rename, remove or keep. A near-miss comes
+with the key it resembles. Nothing is fixed without your yes.
+
+The reason is the quiet failure mode: a misspelled key is not an error. The commands read the
+block, find no `IssueTracker`, and behave as if it were `none` — ticket sync never runs and
+nothing tells you why. Settings of your own belong outside this block, where FeatherSpec leaves
+them alone.
+
 ## `IssueTracker`
 
 Also in the managed settings block, since 1.7.0:
@@ -60,6 +73,10 @@ slot edit you confirm individually, and keeps `none`.
 
 Teams that want *every* status change synced — not only the explicit lifecycle moves — add one
 bullet to *Style & Output Preferences*; everyone else pays nothing.
+
+Since 1.10.0 the agent reads a ticket before it writes to it, so a ticket someone already moved
+on the board is named instead of overwritten, and `/sdd-overview` offers to compare all linked
+tickets with the tracker.
 
 Setup per platform, dialog examples and limits: [Issue Tracker Link](Issue-Tracker-Link).
 
@@ -111,8 +128,9 @@ ever points into this folder, so nothing in it costs context until you run the c
 
 ## Scout model
 
-The `sdd-scout` and `sdd-reverse-scout` agent files ship **without** a `model:` field — scouts
-inherit your session model. That is deliberate: the template prescribes no model in either tool; which model does
+The `sdd-scout`, `sdd-reverse-scout` and `sdd-implementer` agent files ship **without** a
+`model:` field — scouts and parallel workers inherit your session model. To put parallel
+workers on a different model, add a `model:` line to both `sdd-implementer` files. That is deliberate: the template prescribes no model in either tool; which model does
 the reading is your call, per session or per repository.
 
 The cost mechanics, so the call is informed: the scan's biggest price lever is the model the
@@ -255,7 +273,7 @@ overriding workspace:
 `chat.useClaudeMdFile` is off because Copilot reads `AGENTS.md` natively — the one-line
 `CLAUDE.md` import file would be redundant for it. `chat.instructionsFilesLocations` points at
 `.github/instructions` and flips `.claude/rules` off because VS Code cannot read instruction
-files from `.claude/rules` — Copilot reaches the rules instead through seven thin loaders under
+files from `.claude/rules` — Copilot reaches the rules instead through eight thin loaders under
 `.github/instructions/` (one `<name>.instructions.md` per rule, its `applyTo` mirroring the
 rule's `paths:` globs, its body pointing at the `.claude/rules` single source; the loaders hold
 no rules themselves). `.claude/agents` is off because that folder holds the deep scan's scout

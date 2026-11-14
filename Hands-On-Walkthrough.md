@@ -58,6 +58,10 @@ after every new or changed test for your confirmation — you say whether it fit
 the repo has no commit yet, the wizard ends by proposing a baseline commit; later plan baselines
 and safe file moves depend on it.
 
+> Start the next command in a **new session** — in VS Code a new session, not a second chat
+> inside the one that ran setup. A session keeps the `AGENTS.md` it started with, and that is
+> the one from before setup: wrong language, no working agreements.
+
 > **Learning point:** open `.memory-bank/`. That is the long-term memory. Everything decided
 > here survives closing the tool, switching to the other assistant, and next Monday. That is what
 > separates SDD from a throwaway chat.
@@ -116,16 +120,22 @@ Add these rules to the spec:
 ```
 
 This reads the spec **as a stranger** — no memory of the conversation you just had — and comes
-back with four lists: contradictions, terms used in two senses, criteria nothing can decide, and
-failure modes nobody named. It does not fix them. It ends with one question.
+back with six short lists: contradictions, terms used in two senses, criteria nothing can
+decide, implementation posing as intent, failure modes nobody named, and guesses dressed as
+decisions. Below them it says how many findings there are, how many of them block planning,
+and offers to go through them with you one at a time — as a pick list where your tool has one.
 
 > **Learning point:** read the output together, then ask the room: *how many of these could we
 > have caught ourselves?* Usually one or two. The rest were invisible from inside the
 > conversation that produced them — which is the entire argument for a second pass. The context
 > that created an ambiguity is structurally the worst placed to find it.
 
-Decide per item: fix it in the spec now, or move it to *Open points* and accept the risk
-knowingly. Both are legitimate; silently ignoring it is not.
+Say **yes** to the walkthrough. Each message is one finding with a few options; one of them is
+marked *recommended* only where the spec itself supports it. The PO answers — a letter, their
+own words, or *skip*. Skip at least one on purpose and stop before the end: afterwards open
+the spec. The decisions you confirmed are in it, and everything you skipped or never reached
+sits under *Open points* as an open question. Fix it now or accept the risk knowingly — both
+are legitimate; silently ignoring it is not.
 
 ### 2.4 · Sign off
 
@@ -186,14 +196,17 @@ procedure and says so.
 ### 3.3 · Implement
 
 ```text
-Implement T-001.
+Implement.
 ```
 
-Then `T-002`, and so on — or ask for the whole plan and review each focused change as it lands.
-After every step the assistant runs the `Verify:` command, writes what came back into
-`Verified:`, *then* ticks the checkbox, fills in `Notes`, writes the real file paths and the
-deciding test into the traceability table, and moves `Current step` — all in the same change set
-as the code.
+The assistant works the next step and stops with a short report and a commit proposal; say
+`Implement.` again for the next one, or ask for the whole stage or the whole plan when it should
+run through. With the default TDD agreement it first shows you the test it wrote, red, and
+waits for your yes — that stop is never skipped or asked in advance. After every step it runs
+the `Verify:` command and writes what came back into `Verified:` as it ticks the checkbox —
+one edit, in the same change set as the code. The real file paths and the deciding test in the
+traceability table, `Current step`, the session handoff and `activeContext.md` follow when the
+stage ends, in one pass.
 
 Open the plan file and look at a finished step. `Verified:` should read something like
 `2026-08-03 · node --test · 7 passed`. If it is empty and the box is ticked anyway, you have
@@ -226,6 +239,11 @@ Expect roughly `36.67 / 36.67 / 36.66` per person — the leftover cent goes to 
 total tip of `10`.
 
 ### 3.5 · Secure the state
+
+Open a new session for this one — the assistant never starts the check itself; after the last
+step it only recommends it. Best is a strong model from another model family than the one that
+implemented (Claude after GPT, or the other way round): a judge tends to pass what its own
+family wrote.
 
 ```text
 /sdd-compile
@@ -317,12 +335,12 @@ The spec stays as a versioned living document — the basis for the next iterati
 | Setup | PO + Dev | `/sdd-setup` | Memory Bank, architecture snapshot, working agreements |
 | Specify | PO | `/sdd-specify …` | what and why, success criteria, scope |
 | Sharpen | PO | follow-up message | edge cases and product rules |
-| Clarify | PO + Dev | `/sdd-clarify` | a cold second pass finds what the conversation hid |
+| Clarify | PO + Dev | `/sdd-clarify` | a cold second pass finds what the conversation hid; the walkthrough settles it one question at a time |
 | Sign off | PO | — | "Spec approved", swap seats |
 | Plan | Dev | `/sdd-plan …` | tech stack, module structure, baby steps |
 | **Read the plan** | **PO + Dev** | — | **the cheapest review in the cycle — do not skip it** |
 | Start | Dev | `/sdd-lifecycle` | pair → `active/`, spec `In Progress` — the start signal covers it |
-| Implement | Dev | `Implement T-001.` | code step by step, `Verified:` filled, plan kept current |
+| Implement | Dev | `Implement.` | code step by step with a stop after each, `Verified:` filled per step, plan synced at each stage end |
 | Verify | Dev | `node --test` | tests green, app runs |
 | Compile | Dev | `/sdd-compile` | verdict + evidence + spec fidelity per criterion, swap seats |
 | Accept | PO | `curl` against the criteria | check against your own acceptance criteria |
@@ -347,6 +365,37 @@ the starting point rather than a blank page. That is the payoff of writing it do
 One last note, not a step: when the persistent markdown grows noisy over many iterations,
 `/sdd-clean` dedupes and compacts it safely and reports the tokens saved. A fresh workshop
 project gives it nothing to do — it is a fallback tidy-up, not part of the cycle.
+
+## Optional: two workers on one plan
+
+Since 1.10.0. Ten minutes, Dev at the keyboard; works best right after the first cycle. Ask for
+a change with two halves that do not touch each other:
+
+```text
+/sdd-specify Two additions. First: a function that formats a split result as plain text for a
+chat message, one line per person. Second: a function that exports the same result as CSV with
+a header row. Both are library functions with their own tests; the HTTP endpoint stays as it is.
+```
+
+Answer the interview briefly, then plan. `/sdd-plan` looks for independent steps in every
+plan; the extra sentence asks it to shape the slices for that:
+
+```text
+/sdd-plan Cut it for parallel work.
+```
+
+Read the plan's `## Stages`: the two functions should sit on one line joined by `‖`, each
+step with its own `Files:` line, and the list closes with `Parallel: stage …`. Then say
+`Implement.` — the assistant asks once how to run the `‖` stage, says what each way changes
+and recommends one. Answer **subagents** and watch `.memory-bank/`: two return notes
+(`activeContext.0002-T-00x.md`) appear, the main session re-runs both checks, ticks both steps
+and deletes the notes. Or answer **other agents**, paste the printed start line into a second
+session — the other tool, if you have both — and tell the first one when it is back.
+
+> **Learning point:** on a change this small the parallel run is not faster — each worker has
+> to read itself in first. What you are looking at is the protocol: one writer for the plan,
+> any number of hands for the code. It starts paying when the halves are whole modules.
+> Everything else: [Parallel Work](Parallel-Work).
 
 ## Optional: link the spec to a ticket
 

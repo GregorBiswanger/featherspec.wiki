@@ -16,6 +16,7 @@ tracker knowledge of its own.
 | Start implementing via `/sdd-plan` | the start signal moves the spec and asks for the same transition |
 | Finish with `/sdd-lifecycle … done` | proposes *move → `done/` + KAN-4 → Done?* plus a one-line completion comment |
 | Reactivate or deprecate | back to In Progress, or closed with a comment naming the successor |
+| Someone moves the ticket on the board | `/sdd-lifecycle` reads the ticket before it writes and names the difference; `/sdd-overview` offers to compare all tickets (since 1.10.0) |
 
 Every network write sits behind the Ask-first gate: the tool acts only after your yes. A tracker
 that is down, a missing login, a wrong project key — none of that stops the SDD flow. The spec is
@@ -85,6 +86,42 @@ From a real Jira run (German locale, so the status names are *Zu erledigen*, *In
 GitHub Issues have no status field. There, *In Progress* is a one-line comment on the issue,
 *Done* closes it, reactivation reopens it — the agent never invents labels.
 
+## Drift: the board moved without the spec
+
+**Since 1.10.0.** Between two SDD sessions the tracker is where reality changes: a colleague
+closes a ticket after a meeting, a product owner reopens one. Before 1.10.0 the next move
+wrote its transition over whatever was there. Now the remote state is read first — and
+reported as a finding, never acted on by itself.
+
+**In `/sdd-lifecycle`.** You say yes to *move → `active/` + KAN-4 → In Progress?* as before.
+That yes covers one read of the ticket; it happens before anything moves:
+
+| The ticket is | The agent |
+| --- | --- |
+| already in the target state | says so and skips the redundant transition — no double "Done", no second comment |
+| ahead of the spec ("Done" while the spec is `In Progress` or `Draft`) | names it and asks again before going on. A hint, never evidence: it proposes `/sdd-compile`, and a move into `done/` stays gated on it |
+| behind, or reopened | makes the normal transition; a reopened ticket also brings the reactivation proposal |
+| unreadable | treats drift as unknown and proceeds as before; a failing write is recorded in *Open points* |
+
+From a test run — the spec was still `Draft`, the issue had been closed after a meeting:
+
+> **Agent:** I have not moved anything yet, because the ticket does not match the spec. #15 is
+> already closed ("Done per team meeting"), but nothing of it exists in the code. A closed
+> ticket does not prove the work is done, so I will not overwrite it silently. How shall I go
+> on — move and reopen #15, move and leave the ticket closed, or stop and clarify first?
+
+**In `/sdd-overview`.** When specs carry a `**Ticket:**` line, the report ends with one offer:
+*Compare the N tickets with the tracker? (read-only, network)*. On a yes you get one line per
+ticket whose state differs from the spec's — `spec: In Progress · tracker: Done —
+/sdd-lifecycle proposes the next move` — and nothing about the ones that match. It asks first
+because reading the tracker is a network command, and those are Ask-first in the constitution
+— a Non-negotiable, so no preference bullet switches the question off.
+
+What it does not do: no polling, no webhook, no two-way sync, no new setting. Drift is checked
+when a command runs, and the spec stays the source of truth. The idea and the first
+implementation came from Michael Schmitz ([#20](https://github.com/GregorBiswanger/featherspec/issues/20),
+[#23](https://github.com/GregorBiswanger/featherspec/pull/23)).
+
 ## Teams that want every change synced
 
 The two offers above cover the explicit lifecycle moves. If your team wants the ticket updated on
@@ -105,11 +142,15 @@ That bullet costs only the projects that want it. Everyone else pays exactly one
 - A missing `**Ticket:**` line means "no ticket": nothing is looked up, nothing is guessed.
 - Ticket bodies are written once at creation; later spec edits do not rewrite the ticket.
 - FeatherSpec does not read tickets *into* specs. The spec is written from the interview, the
-  ticket from the spec — never the other way round.
+  ticket from the spec — never the other way round. The drift check reads a ticket's *state* to
+  compare it, nothing more.
+- The board never moves a spec. A ticket marked "Done" is a hint to run `/sdd-compile`, not a
+  reason to move the spec to `done/`.
 
 ## See also
 
 - [Configuration → `IssueTracker`](Configuration#issuetracker)
-- [Commands → `/sdd-specify`](Commands#sdd-specify) and [`/sdd-lifecycle`](Commands#sdd-lifecycle)
+- [Commands → `/sdd-specify`](Commands#sdd-specify), [`/sdd-lifecycle`](Commands#sdd-lifecycle)
+  and [`/sdd-overview`](Commands#sdd-overview)
 - [Specs and Plans](Specs-and-Plans) for the header line
 - [Updating & Versioning](Updating-and-Versioning) for how the setting reaches older projects

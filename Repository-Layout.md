@@ -7,14 +7,16 @@ CLAUDE.md                          one line: @AGENTS.md
 .claude/
   rules/*.md                       SHARED path-scoped rules (paths:)
   commands/sdd-*.md                SHARED workflow bodies — Claude runs them as /sdd-*
+  agents/sdd-*.md                  subagents in Claude dialect: the scouts and the parallel worker
   settings.json                    SHARED, version-controlled Claude settings
                                    (settings.local.json is local and git-ignored)
 
 .github/
   prompts/sdd-*.prompt.md          Copilot loaders — one line each, point at the body
-  instructions/*.instructions.md   Copilot loaders for the path-scoped rules — seven thin
+  instructions/*.instructions.md   Copilot loaders for the path-scoped rules — eight thin
                                    pointers, `applyTo` mirroring each rule's `paths:` globs
   agents/SpecDrivenAgent.agent.md  Copilot-only persona
+  agents/sdd-*.agent.md            VS Code twins of the scouts and the parallel worker
 
 .vscode/settings.json              makes the interop explicit — instruction location
                                    .github/instructions (.claude/rules off), Copilot
@@ -78,6 +80,7 @@ read. Claude Code loads them natively; Copilot reaches them through the thin loa
 | `memory-bank.md` | `.memory-bank/**/*.md` | how to write Memory Bank files, incl. the `activeContext.md` structure |
 | `architecture-map.md` | `.architecture/**/*.md` | how to write a curated module map, within its budget |
 | `knowledge-records.md` | `.memory-bank/systemPatterns.md` | the record shape, the two rationale states, and which sources may establish a reason |
+| `parallel-work.md` | `.memory-bank/activeContext.*.md` | parallel work on one plan: worker contract, return notes, integration — loads only when a return note is touched |
 | `repo-docs.md` | README and `docs/` | documentation language |
 
 **`AGENTS.md` states policy; rule files state craft.** The constitution defines the spec and
@@ -126,7 +129,7 @@ They exist because Copilot has no other way to expose a slash command: the folde
 ## `.github/instructions/` — the Copilot rule loaders
 
 The same pattern once more, for the path-scoped rules: VS Code cannot read instruction files
-from `.claude/rules`, so each rule ships a thin `<name>.instructions.md` loader — six in all,
+from `.claude/rules`, so each rule ships a thin `<name>.instructions.md` loader — eight in all,
 one per rule file. Its `applyTo:` frontmatter mirrors the rule's `paths:` globs, and its body
 is a single pointer at the `.claude/rules` file; the rules stay single-source and the loaders
 hold none of their own. There is still no `.github/copilot-instructions.md` — it would only
