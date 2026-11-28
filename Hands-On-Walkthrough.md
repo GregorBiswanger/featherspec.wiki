@@ -40,6 +40,11 @@ the **SpecDrivenAgent** persona. Type `/` and check that `sdd-setup`, `sdd-speci
 `sdd-compile` and `sdd-lifecycle` appear. Missing? Restart VS Code completely — not just a
 window reload.
 
+**Optional, FeatherSpec Studio:** a visual view of your specs, plans and next steps — in VS Code
+from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=GregorBiswanger.featherspec-studio),
+and in Rider, WebStorm and other JetBrains IDEs from the
+[JetBrains Marketplace](https://plugins.jetbrains.com/plugin/36558-featherspec-studio).
+
 ## Part 1 · Setup — PO + Dev
 
 Once per project. Creates the Memory Bank, fills the architecture snapshot, and pins down the
